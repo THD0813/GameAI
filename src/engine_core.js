@@ -131,7 +131,7 @@
       return this.images[relPath] || null;
     },
 
-    drawSprite(ctx, spriteKey, animName, frameIdx, worldX, worldY, facing = 1, scale = 1.0, alpha = 1.0, flashWhite = false) {
+    drawSprite(ctx, spriteKey, animName, frameIdx, worldX, worldY, facing = 1, scale = 1.0, alpha = 1.0, flashWhite = false, motion = null) {
       const meta = this.atlas.sprites[spriteKey];
       if (!meta) return;
       const img = this.images[meta.path];
@@ -146,9 +146,16 @@
       const dx = Math.round(-dw * 0.5);
       const dy = Math.round(-meta.anchorY * scale);
 
+      const mOx = motion ? motion.ox || 0 : 0;
+      const mOy = motion ? motion.oy || 0 : 0;
+      const mRot = motion ? motion.rot || 0 : 0;
+      const mSx = motion ? motion.sx || 1 : 1;
+      const mSy = motion ? motion.sy || 1 : 1;
+
       ctx.save();
-      ctx.translate(Math.round(worldX), Math.round(worldY));
-      ctx.scale(facing, 1);
+      ctx.translate(Math.round(worldX + mOx), Math.round(worldY + mOy));
+      if (mRot !== 0) ctx.rotate(mRot);
+      ctx.scale(facing * mSx, mSy);
       ctx.globalAlpha = alpha;
       ctx.drawImage(
         img,

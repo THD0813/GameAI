@@ -1202,6 +1202,8 @@
       this.stagger = 0;
       this.maxStagger = 100;
       this.staggeredTimer = 0;
+      this.animClock = Math.random() * 10;
+      this.afterimages = [];
       this.state = "idle";
       this.stateTimer = 0.4 + Math.random() * 0.4;
       this.cdTimer = 0.6 + Math.random() * 0.6;
@@ -1217,6 +1219,11 @@
 
     update(dt, game) {
       const player = game.player;
+      this.animClock += dt;
+      for (let i = this.afterimages.length - 1; i >= 0; i--) {
+        this.afterimages[i].life -= dt;
+        if (this.afterimages[i].life <= 0) this.afterimages.splice(i, 1);
+      }
       const slowMul = this.chillTimer > 0 ? 0.52 : 1.0;
       if (this.chillTimer > 0) this.chillTimer -= dt;
       if (this.flashTimer > 0) this.flashTimer -= dt;
@@ -1555,9 +1562,12 @@
       }
 
       if (absDx > 95) {
-        this.vx = this.facing * (this.phase2 ? this.speed * 1.22 : this.speed);
+        this.vx = this.facing * (this.phase2 ? this.speed * 1.25 : this.speed * 1.08);
         this.anim = "rush";
         this.animFrame = (this.animFrame + dt * 15) % 8;
+        if (this.phase2 && Math.random() < 0.32) {
+          this.afterimages.push({ x: this.x, y: this.y, facing: this.facing, anim: this.anim, frame: this.animFrame, life: 0.16 });
+        }
       } else {
         this.vx = 0;
         this.anim = "idle";
@@ -1676,17 +1686,105 @@
 
     draw(ctx) {
       const alpha = this.dead && !this.isBoss ? Math.max(0, Math.min(1, this.removeTimer / 0.6)) : 1.0;
+      const t = this.animClock || 0;
+      const isFloatingBoss =
+        this.kind === "yangchen_boss" ||
+        this.kind === "gyatso_boss" ||
+        this.kind === "wan_shi_tong_boss" ||
+        this.kind === "ran_shaw_dragon_boss" ||
+        this.kind === "koh_boss" ||
+        this.kind === "unagi_boss" ||
+        this.kind === "sea_serpent_boss";
 
-      // Ground shadow
+      // Dynamic 2D Secondary Motion (breathing, stride bounce, dash lean, attack windup/lunge, hover float)
+      const motion = { sx: 1, sy: 1, rot: 0, ox: 0, oy: 0 };
+      if (!this.dead) {
+        if (isFloatingBoss) {
+          motion.oy = -10 + Math.sin(t * 3.4) * 9;
+          motion.rot = Math.sin(t * 2.1) * 0.04;
+        }
+        if (this.staggeredTimer > 0) {
+          motion.ox = Math.sin(t * 42) * 4;
+          motion.rot = -0.1 * this.facing + Math.sin(t * 14) * 0.05;
+          motion.sy = 0.94;
+          motion.sx = 1.06;
+        } else if (this.state === "hurt") {
+          motion.ox = -this.facing * 5;
+          motion.rot = -0.12 * this.facing;
+          motion.sx = 0.94;
+          motion.sy = 1.06;
+        } else if (this.state === "enrage") {
+          const p = Math.sin(t * 22);
+          motion.sx = 1.05 + p * 0.05;
+          motion.sy = 1.05 - p * 0.05;
+          motion.ox = Math.cos(t * 36) * 3;
+        } else if (this.state === "attack") {
+          const dur = this.atkDuration || 0.62;
+          const prog = Math.max(0, Math.min(1, 1 - this.stateTimer / dur));
+          if (prog < 0.44) {
+            // Anticipation pullback
+            const w = prog / 0.44;
+            motion.rot = -0.09 * w * this.facing;
+            motion.sy = 1 - 0.07 * w;
+            motion.sx = 1 + 0.06 * w;
+          } else {
+            // Explosive strike lunge & follow-through
+            const f = 1 - (prog - 0.44) / 0.56;
+            motion.rot = 0.13 * f * this.facing;
+            motion.sx = 1 + 0.10 * f;
+            motion.sy = 1 - 0.05 * f;
+            motion.ox = this.facing * 10 * f;
+          }
+        } else if (Math.abs(this.vx) > 25) {
+          // Active run / rush stride
+          motion.rot = 0.08 * this.facing;
+          motion.oy += -Math.abs(Math.sin(t * 13)) * 7;
+          motion.sy = 1 + Math.sin(t * 26) * 0.03;
+          motion.sx = 1 - Math.sin(t * 26) * 0.025;
+        } else {
+          // Living breathing idle stance (fixes static 1-frame boss idle!)
+          const br = Math.sin(t * 4.4);
+          motion.sy = 1 + br * 0.036;
+          motion.sx = 1 - br * 0.024;
+          motion.rot += Math.sin(t * 2.2) * 0.024;
+        }
+      }
+
+      // Ground shadow + Phase 2 Boss Aura
       ctx.save();
       ctx.globalAlpha = alpha * 0.42;
       ctx.fillStyle = "#0f172a";
       ctx.beginPath();
-      ctx.ellipse(this.x, this.y - 2, this.isBoss ? 44 : 34, 9, 0, 0, Math.PI * 2);
+      ctx.ellipse(this.x, this.y - 2, this.isBoss ? 48 : 34, 9, 0, 0, Math.PI * 2);
       ctx.fill();
+      if (this.isBoss && this.phase2 && !this.dead) {
+        const pulse = 0.55 + Math.sin(t * 8) * 0.25;
+        ctx.globalAlpha = pulse * 0.55;
+        ctx.strokeStyle = this.kind === "azula_boss" ? "#38bdf8" : this.kind === "bumi_boss" ? "#a3e635" : "#f97316";
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.ellipse(this.x, this.y - 2, 58 + Math.sin(t * 9) * 6, 13, 0, 0, Math.PI * 2);
+        ctx.stroke();
+      }
       ctx.restore();
 
       const scale = this.isBoss ? 1.24 : 1.12;
+      // Boss Rush Afterimages
+      for (const ai of this.afterimages) {
+        window.AssetStore.drawSprite(
+          ctx,
+          this.kind,
+          ai.anim,
+          ai.frame,
+          ai.x,
+          ai.y,
+          ai.facing,
+          scale,
+          (ai.life / 0.16) * 0.35,
+          true
+        );
+      }
+
       window.AssetStore.drawSprite(
         ctx,
         this.kind,
@@ -1697,8 +1795,24 @@
         this.facing,
         scale,
         alpha,
-        this.flashTimer > 0
+        this.flashTimer > 0,
+        motion
       );
+
+      // Orbiting golden dizzy stars when Boss is Staggered!
+      if (this.isBoss && this.staggeredTimer > 0 && !this.dead) {
+        ctx.save();
+        for (let s = 0; s < 3; s++) {
+          const ang = t * 6.5 + (s * Math.PI * 2) / 3;
+          const sx = this.x + Math.cos(ang) * 34;
+          const sy = this.y - 178 + Math.sin(ang) * 9;
+          ctx.fillStyle = "#fde047";
+          ctx.beginPath();
+          ctx.arc(sx, sy, 4.5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
 
       // Chill frost aura
       if (this.chillTimer > 0 && !this.dead) {
