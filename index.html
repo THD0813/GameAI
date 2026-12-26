@@ -2,59 +2,43 @@
 <html lang="vi">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Avatar: Tiết Khí Sư Cuối Cùng — 4 Quyển (32 Đại Cảnh)</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0c1938" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Avatar: Tiết Khí Sư Cuối Cùng — Mobile Action RPG (4 Quyển)</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="assets/ui/app_icon_192.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@500;700;800;900&display=swap" rel="stylesheet" />
-  <style>
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      user-select: none;
-    }
-    html, body {
-      width: 100%;
-      height: 100%;
-      background: radial-gradient(circle at center, #0c1938 0%, #030712 100%);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      overflow: hidden;
-      font-family: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, sans-serif;
-      color: #f8fafc;
-    }
-    #stage-wrap {
-      position: relative;
-      width: min(100vw, calc(100vh * 16 / 9));
-      height: min(100vh, calc(100vw * 9 / 16));
-      box-shadow: 0 22px 60px rgba(0, 0, 0, 0.85), 0 0 0 2px rgba(56, 189, 248, 0.35);
-      border-radius: 6px;
-      overflow: hidden;
-      background: #060d1f;
-    }
-    canvas {
-      display: block;
-      width: 100%;
-      height: 100%;
-      image-rendering: auto;
-    }
-  </style>
+  <link rel="stylesheet" href="src/mobile_ui.css" />
 </head>
 <body>
-  <div id="stage-wrap">
-    <canvas id="gameCanvas" width="1280" height="720"></canvas>
+  <!-- Portrait Orientation Prompt for Phones -->
+  <div id="rotate-lock">
+    <div class="rotate-icon">📱</div>
+    <h2 style="color:#fde047;font-weight:900;">Vui lòng xoay ngang điện thoại</h2>
+    <p style="color:#cbd5e1;font-size:14px;max-width:300px;">
+      Avatar: Tiết Khí Sư Cuối Cùng được thiết kế tối ưu cho màn hình ngang (Landscape) để thao tác cần điều khiển & chiêu thức mượt mà nhất.
+    </p>
   </div>
 
-  <!-- Bundled Atlas + Data-URI Sprites/VFX/Backgrounds (works offline & via file://) -->
-  <script src="assets/embedded_assets.js"></script>
-  <!-- Modular 2D Anime Side-Scrolling Engine -->
+  <div id="game-viewport">
+    <div id="stage-wrap">
+      <canvas id="gameCanvas" width="1280" height="720"></canvas>
+      <div id="ui-root"></div>
+    </div>
+  </div>
+
+  <!-- Lightweight WebP Atlas Manifest (~42 KB, zero 48MB blocking parse!) -->
+  <script src="assets/atlas_manifest.js"></script>
+  <!-- Modular 2D Anime Action RPG Engine -->
   <script src="src/audio.js"></script>
   <script src="src/engine_core.js"></script>
   <script src="src/entities.js"></script>
   <script src="src/stage1_world.js"></script>
+  <script src="src/mobile_ui.js"></script>
   <script src="src/ui_and_main.js"></script>
 </body>
 </html>

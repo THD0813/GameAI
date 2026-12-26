@@ -125,6 +125,38 @@
       this.comboCount = 0;
       this.maxComboAchieved = 0;
       this.comboDecayTimer = 0;
+
+      // Mobile RPG Upgrade multipliers & Combat Juice
+      this.chiRegenBonus = 0;
+      this.airWaterMul = 1.0;
+      this.earthFireMul = 1.0;
+      this.avatarGainMul = 1.0;
+      this.avatarDurBonus = 0;
+      this.counterBuffTimer = 0;
+    }
+
+    applyUpgrades(upg) {
+      if (!upg) return;
+      const hpLv = upg.hp || 0;
+      const chiLv = upg.chi || 0;
+      const awLv = upg.airWater || 0;
+      const efLv = upg.earthFire || 0;
+      const allyLv = upg.allies || 0;
+      const avLv = upg.avatar || 0;
+
+      this.maxHp = 140 + hpLv * 25;
+      this.hp = this.maxHp;
+      this.maxChi = 100 + chiLv * 18;
+      this.chi = this.maxChi;
+      this.chiRegenBonus = chiLv * 3.5;
+      this.airWaterMul = 1.0 + awLv * 0.14;
+      this.earthFireMul = 1.0 + efLv * 0.14;
+      const cdMul = Math.max(0.55, 1.0 - allyLv * 0.09);
+      this.kataraMaxCd = +(9.0 * cdMul).toFixed(2);
+      this.sokkaMaxCd = +(7.5 * cdMul).toFixed(2);
+      this.tophMaxCd = +(8.5 * cdMul).toFixed(2);
+      this.avatarGainMul = 1.0 + avLv * 0.15;
+      this.avatarDurBonus = avLv * 1.4;
     }
 
     get isAvatarState() {
@@ -139,13 +171,14 @@
 
     gainAvatarEnergy(amount) {
       if (this.isAvatarState) return;
-      this.avatarGauge = Math.min(100, this.avatarGauge + amount);
+      this.avatarGauge = Math.min(100, this.avatarGauge + amount * (this.avatarGainMul || 1.0));
     }
 
     update(dt, input, game) {
       // Regenerate Chi & Avatar State upkeep
-      const chiRegen = this.isAvatarState ? 45 : 14;
+      const chiRegen = (this.isAvatarState ? 45 : 14) + (this.chiRegenBonus || 0);
       this.chi = Math.min(this.maxChi, this.chi + chiRegen * dt);
+      if (this.counterBuffTimer > 0) this.counterBuffTimer -= dt;
 
       if (this.avatarTimer > 0) {
         this.avatarTimer -= dt;
@@ -232,7 +265,7 @@
         return;
       }
 
-      // Air Scooter Dash [L] or [ShiftLeft]/[ShiftRight]
+      // Air Scooter Dash / Perfect Dodge [L] or [ShiftLeft]/[ShiftRight]
       if (input.wasPressed("KeyL", "ShiftLeft", "ShiftRight") && this.state !== "scooter" && this.chi >= 12) {
         this.chi -= this.isAvatarState ? 0 : 12;
         this.state = "scooter";
@@ -243,6 +276,19 @@
         this.scooterHits = new Set();
         window.GameAudio.sfx("air_scooter");
         game.particles.burst(this.x, this.y - 24, "#7dd3fc", 12, 190, 4.0);
+
+        // Perfect Dodge detection: enemy mid-attack or enemy projectile nearby!
+        const nearDanger =
+          game.enemies.some((e) => !e.dead && e.state === "attack" && Math.abs(e.x - this.x) < 165) ||
+          game.projectiles.some((pr) => pr.team === "enemy" && !pr.dead && Math.hypot(pr.x - this.x, pr.y - (this.y - 54)) < 120);
+        if (nearDanger) {
+          this.chi = Math.min(this.maxChi, this.chi + 22);
+          this.gainAvatarEnergy(10);
+          this.counterBuffTimer = 3.0;
+          game.slowmoTimer = Math.max(game.slowmoTimer || 0, 0.24);
+          game.particles.burst(this.x, this.y - 54, "#fef08a", 16, 260, 4.5);
+          game.particles.floatText(this.x, this.y - 118, "⚡ NÉ HOÀN HẢO! (+22 KHÍ • BẠO KÍCH)", "#fef08a", 21);
+        }
       }
 
       if (this.state === "scooter") {
@@ -767,8 +813,11 @@
       this.chi = this.maxChi;
       this.hp = Math.min(this.maxHp, this.hp + 35);
       this.cooldowns = [0, 0, 0, 0];
+      this.avatarTimer = 10.0 + (this.avatarDurBonus || 0);
+      this.avatarGauge = 0;
       this.invulnTimer = 1.2;
       window.GameAudio.sfx("avatar_awaken");
+      if (game.triggerAvatarCutIn) game.triggerAvatarCutIn();
       game.camera.shake(14, 0.45);
       game.triggerHitstop(0.12);
       game.particles.burst(this.x, this.y - 56, "#67e8f9", 34, 340, 6.0, -40);
@@ -1150,6 +1199,9 @@
       }
 
       this.hp = this.maxHp;
+      this.stagger = 0;
+      this.maxStagger = 100;
+      this.staggeredTimer = 0;
       this.state = "idle";
       this.stateTimer = 0.4 + Math.random() * 0.4;
       this.cdTimer = 0.6 + Math.random() * 0.6;
@@ -1209,6 +1261,17 @@
       if (this.cdTimer > 0) this.cdTimer -= dt * slowMul;
 
       if (this.isBoss) {
+        if (this.staggeredTimer > 0) {
+          this.staggeredTimer -= dt;
+          this.vx *= 0.84;
+          this.anim = "hurt";
+          this.animFrame = (this.animFrame + dt * 5) % 2;
+          this.applyPhysics(dt, game.world);
+          if (this.staggeredTimer <= 0) {
+            this.stagger = 0;
+          }
+          return;
+        }
         this.updateBossAI(dt * slowMul, player, game);
         this.applyPhysics(dt, game.world);
         return;
@@ -1543,10 +1606,33 @@
         }
       }
 
-      const dmg = Math.max(1, Math.round(rawDmg));
+      const elemMul =
+        element === "air" || element === "water"
+          ? game.player.airWaterMul || 1.0
+          : element === "earth" || element === "fire"
+          ? game.player.earthFireMul || 1.0
+          : 1.0;
+      const counterMul = game.player.counterBuffTimer > 0 ? 1.35 : 1.0;
+      const staggerMul = this.isBoss && this.staggeredTimer > 0 ? 1.5 : 1.0;
+      const dmg = Math.max(1, Math.round(rawDmg * elemMul * counterMul * staggerMul));
       this.hp = Math.max(0, this.hp - dmg);
       this.flashTimer = 0.14;
       window.GameAudio.sfx(dmg >= 26 ? "hit_heavy" : "hit_light");
+
+      // Boss Stagger / Guard Break Bar
+      if (this.isBoss && this.staggeredTimer <= 0 && this.hp > 0) {
+        const stagAdd = element === "earth" || breaksGuard ? 24 : element === "water" ? 15 : 9;
+        this.stagger = Math.min(this.maxStagger, (this.stagger || 0) + stagAdd);
+        if (this.stagger >= this.maxStagger) {
+          this.staggeredTimer = 2.6;
+          this.state = "hurt";
+          this.telegraphText = "";
+          window.GameAudio.sfx("hit_heavy");
+          game.camera.shake(10, 0.35);
+          game.particles.burst(this.x, this.y - 68, "#fde047", 20, 260, 4.8);
+          game.particles.floatText(this.x, this.y - 132, "💥 PHÁ THẾ BOSS! (+50% SÁT THƯƠNG)", "#fde047", 23);
+        }
+      }
 
       const elemColors = {
         air: "#bae6fd",

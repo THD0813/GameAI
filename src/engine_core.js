@@ -4,42 +4,127 @@
 (function () {
   const AssetStore = {
     images: {},
+    corePaths: new Set(),
     atlas: null,
     ready: false,
 
-    async loadAll() {
-      this.atlas = window.AVATAR_ATLAS;
+    _webpToPngFallback(relPath) {
+      if (relPath.startsWith("assets/webp/") && relPath.endsWith(".webp")) {
+        return "assets/" + relPath.slice("assets/webp/".length, -5) + ".png";
+      }
+      return relPath;
+    },
+
+    async loadPaths(paths, onProgress = null) {
       const uris = window.AVATAR_DATA_URIS || {};
-      const paths = new Set();
-
-      Object.values(this.atlas.sprites).forEach((s) => paths.add(s.path));
-      paths.add(this.atlas.vfx.path);
-      if (this.atlas.vfx_extra) paths.add(this.atlas.vfx_extra.path);
-      Object.values(this.atlas.backgrounds).forEach((p) => paths.add(p));
-      Object.values(this.atlas.ui).forEach((p) => paths.add(p));
-      Object.values(this.atlas.portraits).forEach((p) => paths.add(p));
-
-      const promises = Array.from(paths).map(
+      const list = Array.from(new Set(paths)).filter((p) => p && !this.images[p]);
+      const total = list.length;
+      if (total === 0) {
+        if (onProgress) onProgress(1, 1);
+        return;
+      }
+      let done = 0;
+      const promises = list.map(
         (relPath) =>
           new Promise((resolve) => {
             const img = new Image();
+            img.decoding = "async";
+            let triedFallback = false;
             img.onload = () => {
               this.images[relPath] = img;
+              done += 1;
+              if (onProgress) onProgress(done, total);
               resolve();
             };
             img.onerror = () => {
-              // Fallback to relative path if data URI failed
-              if (img.src.startsWith("data:")) {
-                img.src = relPath;
-              } else {
-                resolve();
+              if (!triedFallback) {
+                triedFallback = true;
+                const fb = this._webpToPngFallback(relPath);
+                if (fb !== relPath) {
+                  img.src = fb;
+                  return;
+                }
               }
+              done += 1;
+              if (onProgress) onProgress(done, total);
+              resolve();
             };
             img.src = uris[relPath] || relPath;
           })
       );
       await Promise.all(promises);
+    },
+
+    async loadCore(onProgress = null) {
+      this.atlas = window.AVATAR_ATLAS;
+      const paths = new Set();
+      const coreSprites = ["aang", "katara", "sokka", "toph", "suki_assist", "fire_grunt", "firebender", "shield_captain"];
+      coreSprites.forEach((k) => {
+        if (this.atlas.sprites[k]) paths.add(this.atlas.sprites[k].path);
+      });
+      paths.add(this.atlas.vfx.path);
+      if (this.atlas.vfx_extra) paths.add(this.atlas.vfx_extra.path);
+      ["platforms", "platforms_extra", "props", "tiles"].forEach((k) => {
+        if (this.atlas.backgrounds[k]) paths.add(this.atlas.backgrounds[k]);
+      });
+      Object.values(this.atlas.ui).forEach((p) => paths.add(p));
+      ["aang", "aang_avatar", "katara", "sokka", "toph", "zuko", "iroh"].forEach((k) => {
+        if (this.atlas.portraits[k]) paths.add(this.atlas.portraits[k]);
+      });
+
+      this.corePaths = new Set(paths);
+      await this.loadPaths(paths, onProgress);
       this.ready = true;
+    },
+
+    async loadStageAssets(stageMeta, onProgress = null) {
+      if (!this.atlas) this.atlas = window.AVATAR_ATLAS;
+      const needed = new Set();
+      const bgs = this.atlas.backgrounds || {};
+      const sprites = this.atlas.sprites || {};
+      const portraits = this.atlas.portraits || {};
+
+      if (stageMeta) {
+        if (stageMeta.bgKey && bgs[stageMeta.bgKey]) needed.add(bgs[stageMeta.bgKey]);
+        if (stageMeta.bgEndKey && bgs[stageMeta.bgEndKey]) needed.add(bgs[stageMeta.bgEndKey]);
+        if (stageMeta.bossKind && sprites[stageMeta.bossKind]) needed.add(sprites[stageMeta.bossKind].path);
+        if (stageMeta.bossPortrait && portraits[stageMeta.bossPortrait]) needed.add(portraits[stageMeta.bossPortrait]);
+
+        // Add book-relevant enemy sprites
+        const bookEnemies = {
+          0: ["fire_grunt", "firebender", "shield_captain", "zuko_blue_spirit"],
+          1: ["dai_li_agent", "sandbender", "buzzard_wasp", "fire_tank", "mai_ty_lee", "mai_enemy"],
+          2: ["fire_grunt", "firebender", "shield_captain", "fire_tank", "mai_ty_lee", "mai_enemy"],
+          3: ["fire_grunt", "firebender", "shield_captain", "dai_li_agent", "mai_ty_lee"],
+        };
+        (bookEnemies[stageMeta.bookId || 0] || []).forEach((ek) => {
+          if (sprites[ek]) needed.add(sprites[ek].path);
+        });
+
+        // Add portraits referenced in stage dialogue scripts
+        const scripts = window.STORY_SCRIPTS || {};
+        [stageMeta.introKey, stageMeta.bossKey, stageMeta.victoryKey].forEach((sk) => {
+          const lines = scripts[sk];
+          if (Array.isArray(lines)) {
+            lines.forEach((ln) => {
+              if (ln.portrait && portraits[ln.portrait]) needed.add(portraits[ln.portrait]);
+            });
+          }
+        });
+      }
+
+      // Evict non-core stage assets no longer needed to keep mobile VRAM low
+      for (const cachedPath of Object.keys(this.images)) {
+        if (!this.corePaths.has(cachedPath) && !needed.has(cachedPath)) {
+          delete this.images[cachedPath];
+        }
+      }
+
+      await this.loadPaths(needed, onProgress);
+    },
+
+    async loadAll(onProgress = null) {
+      return this.loadCore(onProgress);
     },
 
     get(relPath) {
@@ -152,6 +237,16 @@
       window.addEventListener("blur", () => {
         this.down = {};
       });
+    }
+
+    setVirtualKey(code, isDown) {
+      if (isDown && !this.down[code]) {
+        this.justPressed[code] = true;
+      }
+      this.down[code] = !!isDown;
+      if (isDown && window.GameAudio) {
+        window.GameAudio.init();
+      }
     }
 
     triggerVirtual(code, holdMs = 0) {
@@ -298,8 +393,9 @@
     }
 
     update(dt) {
-      if (this.particles.length > 160) {
-        this.particles.splice(0, this.particles.length - 160);
+      const maxP = this.quality === "low" ? 65 : this.quality === "high" ? 180 : 120;
+      if (this.particles.length > maxP) {
+        this.particles.splice(0, this.particles.length - maxP);
       }
       for (let i = this.particles.length - 1; i >= 0; i--) {
         const p = this.particles[i];

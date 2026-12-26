@@ -30,12 +30,13 @@ jobs:
       - name: Prepare static site
         run: |
           mkdir -p _site
-          cp index.html _site/
-          cp spritesheet_viewer.html _site/
+          cp index.html manifest.json spritesheet_viewer.html _site/
           cp -r src _site/
-          mkdir -p _site/assets
-          cp assets/atlas.json assets/embedded_assets.js _site/assets/
-          cp -r assets/backgrounds assets/portraits assets/sprites assets/ui assets/vfx _site/assets/
+          mkdir -p _site/assets/ui
+          cp assets/atlas_manifest.js assets/atlas.json _site/assets/
+          cp -r assets/webp _site/assets/
+          cp assets/ui/app_icon_192.png assets/ui/app_icon_512.png _site/assets/ui/
+          cp -r assets/sprites assets/portraits _site/assets/
 
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3

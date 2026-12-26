@@ -1,0 +1,22 @@
+{
+  "name": "Avatar: Tiết Khí Sư Cuối Cùng — 4 Quyển",
+  "short_name": "Avatar 4 Quyển",
+  "description": "Game hành động nhập vai 2D Anime phong cách Studio Mir với 4 Quyển Thủy • Thổ • Hỏa • Phong và 32 Đại Cảnh.",
+  "start_url": "./index.html",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#030712",
+  "theme_color": "#0c1938",
+  "icons": [
+    {
+      "src": "assets/ui/app_icon_192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "assets/ui/app_icon_512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

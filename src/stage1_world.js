@@ -749,16 +749,17 @@
       const viewLeft = camera.x - 120;
       const viewRight = camera.x + 1400;
 
+      if (!this._groundGrad) {
+        this._groundGrad = ctx.createLinearGradient(0, 560, 0, 720);
+        this._groundGrad.addColorStop(0, "rgba(10, 18, 34, 0.28)");
+        this._groundGrad.addColorStop(1, "rgba(6, 10, 22, 0.72)");
+      }
       for (const seg of this.segments) {
         if (seg.endX < viewLeft || seg.startX > viewRight) continue;
         const x0 = Math.max(seg.startX, viewLeft);
         const x1 = Math.min(seg.endX, viewRight);
         const w = x1 - x0;
-        ctx.save();
-        const grad = ctx.createLinearGradient(0, seg.y, 0, 720);
-        grad.addColorStop(0, "rgba(10, 18, 34, 0.28)");
-        grad.addColorStop(1, "rgba(6, 10, 22, 0.72)");
-        ctx.fillStyle = grad;
+        ctx.fillStyle = this._groundGrad;
         ctx.fillRect(x0, seg.y + 4, w, 720 - seg.y);
         ctx.fillStyle =
           seg.style === "ship" ? "rgba(245, 158, 11, 0.55)" :
@@ -766,7 +767,6 @@
           seg.style === "stone" ? "rgba(253, 224, 71, 0.42)" :
           "rgba(186, 230, 253, 0.45)";
         ctx.fillRect(x0, seg.y, w, 3);
-        ctx.restore();
       }
 
       const platImg = assets.get(assets.atlas.backgrounds.platforms);
