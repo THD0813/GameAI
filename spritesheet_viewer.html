@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bộ Sprite Sheet & Chiêu Thức — Avatar: Tiết Khí Sư Cuối Cùng</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: #070e20;
+      color: #e2e8f0;
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      padding: 24px;
+      line-height: 1.5;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid #1e3a8a;
+      margin-bottom: 24px;
+    }
+    h1 { color: #67e8f9; font-size: 24px; }
+    .play-btn {
+      background: linear-gradient(135deg, #0284c7, #2563eb);
+      color: #fff;
+      text-decoration: none;
+      font-weight: 700;
+      padding: 10px 20px;
+      border-radius: 10px;
+      border: 1px solid #7dd3fc;
+    }
+    .layout {
+      display: grid;
+      grid-template-columns: 360px 1fr;
+      gap: 24px;
+    }
+    @media (max-width: 960px) {
+      .layout { grid-template-columns: 1fr; }
+    }
+    .card {
+      background: #0f172a;
+      border: 1px solid #1e293b;
+      border-radius: 12px;
+      padding: 18px;
+    }
+    h2 { color: #38bdf8; font-size: 18px; margin-bottom: 12px; }
+    select, input[type="range"], button {
+      width: 100%;
+      padding: 8px 10px;
+      margin-bottom: 12px;
+      background: #1e293b;
+      color: #f8fafc;
+      border: 1px solid #334155;
+      border-radius: 8px;
+      font-size: 14px;
+    }
+    #previewCanvas {
+      width: 100%;
+      max-width: 320px;
+      height: 320px;
+      display: block;
+      margin: 0 auto 12px;
+      background: repeating-conic-gradient(#13203b 0% 25%, #0b1326 0% 50%) 50% / 24px 24px;
+      border: 2px solid #38bdf8;
+      border-radius: 10px;
+    }
+    .sheet-box {
+      overflow: auto;
+      max-height: 75vh;
+      background: repeating-conic-gradient(#111c33 0% 25%, #091020 0% 50%) 50% / 28px 28px;
+      border: 1px solid #334155;
+      border-radius: 10px;
+      padding: 12px;
+    }
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 14px;
+      margin-top: 24px;
+    }
+    .gallery-item {
+      background: #0f172a;
+      border: 1px solid #1e293b;
+      border-radius: 10px;
+      padding: 10px;
+      text-align: center;
+    }
+    .gallery-item img {
+      max-width: 100%;
+      border-radius: 8px;
+      border: 1px solid #334155;
+    }
+    .meta { color: #94a3b8; font-size: 13px; margin-top: 6px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>🎨 BỘ SPRITE SHEET, NHÂN VẬT, CHIÊU THỨC & BỐI CẢNH (AVATAR 2D ANIME)</h1>
+      <p class="meta">Kiểm tra trực quan từng khung hình động, lưới cắt (grid), VFX nguyên tố và các lớp bối cảnh Parallax.</p>
+    </div>
+    <a class="play-btn" href="index.html">▶ VÀO CHƠI CẢNH 1 NGAY</a>
+  </header>
+
+  <div class="layout">
+    <div class="card">
+      <h2>Trình Diễn Hoạt Họa Trực Tiếp</h2>
+      <label>Chọn Sprite Sheet:</label>
+      <select id="sheetSelect"></select>
+
+      <label>Chọn Hành Động / Chiêu Thức (Row):</label>
+      <select id="animSelect"></select>
+
+      <canvas id="previewCanvas" width="280" height="280"></canvas>
+
+      <label>Tốc độ khung hình (FPS): <span id="fpsVal">12</span></label>
+      <input type="range" id="fpsRange" min="1" max="24" value="12" />
+
+      <label><input type="checkbox" id="gridToggle" checked style="width:auto;margin-right:8px;" /> Hiển thị khung lưới cắt trên Sprite Sheet</label>
+      <p id="sheetInfo" class="meta"></p>
+    </div>
+
+    <div class="card">
+      <h2>Toàn Bộ Sprite Sheet Đang Chọn</h2>
+      <div class="sheet-box">
+        <canvas id="fullSheetCanvas"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top: 24px;">
+    <h2>Chân Dung Hội Thoại Anime & Các Lớp Bối Cảnh Parallax Nam Thủy Tộc</h2>
+    <div class="gallery-grid" id="galleryGrid"></div>
+  </div>
+
+  <script src="assets/embedded_assets.js"></script>
+  <script>
+    const atlas = window.AVATAR_ATLAS;
+    const uris = window.AVATAR_DATA_URIS || {};
+    const sheetSelect = document.getElementById("sheetSelect");
+    const animSelect = document.getElementById("animSelect");
+    const fpsRange = document.getElementById("fpsRange");
+    const fpsVal = document.getElementById("fpsVal");
+    const gridToggle = document.getElementById("gridToggle");
+    const previewCanvas = document.getElementById("previewCanvas");
+    const pCtx = previewCanvas.getContext("2d");
+    const fullCanvas = document.getElementById("fullSheetCanvas");
+    const fCtx = fullCanvas.getContext("2d");
+    const sheetInfo = document.getElementById("sheetInfo");
+
+    const catalog = {};
+    for (const [k, v] of Object.entries(atlas.sprites)) {
+      catalog[k] = {
+        label: `Nhân vật: ${k} (${v.frameW}x${v.frameH})`,
+        path: v.path,
+        fw: v.frameW,
+        fh: v.frameH,
+        anims: v.animations
+      };
+    }
+    const vfxAnims = {};
+    const vfxFrames = atlas.vfx.frames || 4;
+    for (const [vk, row] of Object.entries(atlas.vfx.rows)) {
+      vfxAnims[vk] = { row, frames: vfxFrames, fps: 8 };
+    }
+    catalog["bending_vfx"] = {
+      label: `Chiêu thức VFX: bending_vfx_sheet (${atlas.vfx.frameW}x${atlas.vfx.frameH})`,
+      path: atlas.vfx.path,
+      fw: atlas.vfx.frameW,
+      fh: atlas.vfx.frameH,
+      anims: vfxAnims
+    };
+
+    const imgCache = {};
+    function loadImg(p) {
+      return new Promise((res) => {
+        if (imgCache[p]) return res(imgCache[p]);
+        const im = new Image();
+        im.onload = () => { imgCache[p] = im; res(im); };
+        im.src = uris[p] || p;
+      });
+    }
+
+    for (const [k, item] of Object.entries(catalog)) {
+      const opt = document.createElement("option");
+      opt.value = k;
+      opt.textContent = item.label;
+      sheetSelect.appendChild(opt);
+    }
+
+    let currentSheet = null;
+    let currentImg = null;
+    let frameAcc = 0;
+    let lastT = performance.now();
+
+    async function onSheetChange() {
+      const key = sheetSelect.value;
+      currentSheet = catalog[key];
+      currentImg = await loadImg(currentSheet.path);
+      animSelect.innerHTML = "";
+      for (const [ak, av] of Object.entries(currentSheet.anims)) {
+        const o = document.createElement("option");
+        o.value = ak;
+        o.textContent = `Row ${av.row}: ${ak} (${av.frames} frames)`;
+        animSelect.appendChild(o);
+      }
+      sheetInfo.textContent = `Đường dẫn file: ${currentSheet.path} | Kích thước ảnh gốc: ${currentImg.width}x${currentImg.height} px`;
+      drawFullSheet();
+    }
+
+    function drawFullSheet() {
+      if (!currentImg || !currentSheet) return;
+      fullCanvas.width = currentImg.width;
+      fullCanvas.height = currentImg.height;
+      fCtx.clearRect(0, 0, fullCanvas.width, fullCanvas.height);
+      fCtx.drawImage(currentImg, 0, 0);
+
+      if (gridToggle.checked) {
+        fCtx.strokeStyle = "rgba(56, 189, 248, 0.35)";
+        fCtx.lineWidth = 1;
+        for (let x = 0; x <= currentImg.width; x += currentSheet.fw) {
+          fCtx.beginPath(); fCtx.moveTo(x, 0); fCtx.lineTo(x, currentImg.height); fCtx.stroke();
+        }
+        for (let y = 0; y <= currentImg.height; y += currentSheet.fh) {
+          fCtx.beginPath(); fCtx.moveTo(0, y); fCtx.lineTo(currentImg.width, y); fCtx.stroke();
+        }
+        const anim = currentSheet.anims[animSelect.value];
+        if (anim) {
+          fCtx.strokeStyle = "#fde047";
+          fCtx.lineWidth = 3;
+          fCtx.strokeRect(0, anim.row * currentSheet.fh, anim.frames * currentSheet.fw, currentSheet.fh);
+        }
+      }
+    }
+
+    sheetSelect.addEventListener("change", onSheetChange);
+    animSelect.addEventListener("change", () => {
+      const anim = currentSheet.anims[animSelect.value];
+      if (anim && anim.fps) {
+        fpsRange.value = anim.fps;
+        fpsVal.textContent = anim.fps;
+      }
+      drawFullSheet();
+    });
+    fpsRange.addEventListener("input", () => { fpsVal.textContent = fpsRange.value; });
+    gridToggle.addEventListener("change", drawFullSheet);
+
+    function tick(now) {
+      const dt = (now - lastT) / 1000;
+      lastT = now;
+      if (currentImg && currentSheet) {
+        const anim = currentSheet.anims[animSelect.value];
+        if (anim) {
+          frameAcc = (frameAcc + dt * Number(fpsRange.value)) % anim.frames;
+          const col = Math.floor(frameAcc);
+          pCtx.clearRect(0, 0, 280, 280);
+          const scale = 1.65;
+          const dw = currentSheet.fw * scale;
+          const dh = currentSheet.fh * scale;
+          pCtx.drawImage(
+            currentImg,
+            col * currentSheet.fw,
+            anim.row * currentSheet.fh,
+            currentSheet.fw,
+            currentSheet.fh,
+            (280 - dw) / 2,
+            (280 - dh) / 2,
+            dw,
+            dh
+          );
+          pCtx.fillStyle = "#fde047";
+          pCtx.font = "bold 13px Segoe UI";
+          pCtx.fillText(`Frame: ${col + 1} / ${anim.frames}`, 10, 22);
+        }
+      }
+      requestAnimationFrame(tick);
+    }
+
+    // Populate Gallery
+    const gallery = document.getElementById("galleryGrid");
+    const extras = [
+      ...Object.entries(atlas.portraits).map(([k, p]) => [`Chân dung: ${k}`, p]),
+      ...Object.entries(atlas.backgrounds).map(([k, p]) => [`Bối cảnh: ${k}`, p]),
+      ...Object.entries(atlas.ui).map(([k, p]) => [`Giao diện: ${k}`, p]),
+    ];
+    for (const [title, path] of extras) {
+      const div = document.createElement("div");
+      div.className = "gallery-item";
+      const im = document.createElement("img");
+      im.src = uris[path] || path;
+      const cap = document.createElement("div");
+      cap.className = "meta";
+      cap.textContent = `${title} (${path})`;
+      div.appendChild(im);
+      div.appendChild(cap);
+      gallery.appendChild(div);
+    }
+
+    onSheetChange().then(() => requestAnimationFrame(tick));
+  </script>
+</body>
+</html>

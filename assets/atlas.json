@@ -1,0 +1,1928 @@
+{
+  "gameTitle": "AVATAR: TIẾT KHÍ SƯ CUỐI CÙNG — Full Anime Edition (5 Cảnh)",
+  "sprites": {
+    "aang": {
+      "path": "assets/sprites/aang_sheet.png",
+      "frameW": 240,
+      "frameH": 240,
+      "anchorY": 222,
+      "animations": {
+        "idle": {
+          "row": 0,
+          "frames": 4,
+          "fps": 6,
+          "loop": true
+        },
+        "run": {
+          "row": 1,
+          "frames": 4,
+          "fps": 11,
+          "loop": true
+        },
+        "jump_glider": {
+          "row": 2,
+          "frames": 4,
+          "fps": 8,
+          "loop": false
+        },
+        "combo_air": {
+          "row": 3,
+          "frames": 4,
+          "fps": 14,
+          "loop": false
+        },
+        "cast_water": {
+          "row": 4,
+          "frames": 4,
+          "fps": 10,
+          "loop": false
+        },
+        "cast_earth": {
+          "row": 5,
+          "frames": 4,
+          "fps": 10,
+          "loop": false
+        },
+        "cast_fire_tornado": {
+          "row": 6,
+          "frames": 4,
+          "fps": 10,
+          "loop": false
+        },
+        "air_scooter": {
+          "row": 7,
+          "frames": 4,
+          "fps": 12,
+          "loop": true
+        },
+        "avatar_state": {
+          "row": 8,
+          "frames": 4,
+          "fps": 8,
+          "loop": true
+        },
+        "hurt_victory": {
+          "row": 9,
+          "frames": 4,
+          "fps": 8,
+          "loop": false
+        }
+      }
+    },
+    "katara": {
+      "path": "assets/sprites/katara_assist_sheet.png",
+      "frameW": 240,
+      "frameH": 240,
+      "anchorY": 222,
+      "animations": {
+        "water_lance": {
+          "row": 0,
+          "frames": 4,
+          "fps": 10,
+          "loop": false
+        },
+        "heal_wave": {
+          "row": 1,
+          "frames": 4,
+          "fps": 8,
+          "loop": true
+        },
+        "idle": {
+          "row": 2,
+          "frames": 4,
+          "fps": 6,
+          "loop": true
+        },
+        "run": {
+          "row": 3,
+          "frames": 4,
+          "fps": 10,
+          "loop": true
+        },
+        "hurt": {
+          "row": 4,
+          "frames": 4,
+          "fps": 8,
+          "loop": false
+        },
+        "victory": {
+          "row": 5,
+          "frames": 4,
+          "fps": 7,
+          "loop": true
+        }
+      }
+    },
+    "sokka": {
+      "path": "assets/sprites/sokka_assist_sheet.png",
+      "frameW": 240,
+      "frameH": 240,
+      "anchorY": 222,
+      "animations": {
+        "boomerang": {
+          "row": 0,
+          "frames": 4,
+          "fps": 10,
+          "loop": false
+        },
+        "idle": {
+          "row": 1,
+          "frames": 4,
+          "fps": 6,
+          "loop": true
+        },
+        "run": {
+          "row": 2,
+          "frames": 4,
+          "fps": 10,
+          "loop": true
+        },
+        "club_command": {
+          "row": 3,
+          "frames": 4,
+          "fps": 9,
+          "loop": false
+        },
+        "hurt": {
+          "row": 4,
+          "frames": 4,
+          "fps": 8,
+          "loop": false
+        },
+        "victory": {
+          "row": 5,
+          "frames": 4,
+          "fps": 7,
+          "loop": true
+        }
+      }
+    },
+    "toph": {
+      "path": "assets/sprites/toph_assist_sheet.png",
+      "frameW": 240,
+      "frameH": 240,
+      "anchorY": 222,
+      "animations": {
+        "earth_slam": {
+          "row": 0,
+          "frames": 4,
+          "fps": 10,
+          "loop": false
+        },
+        "idle": {
+          "row": 1,
+          "frames": 4,
+          "fps": 6,
+          "loop": true
+        },
+        "run": {
+          "row": 2,
+          "frames": 4,
+          "fps": 10,
+          "loop": true
+        },
+        "smash_wall": {
+          "row": 3,
+          "frames": 4,
+          "fps": 9,
+          "loop": false
+        },
+        "hurt": {
+          "row": 4,
+          "frames": 4,
+          "fps": 8,
+          "loop": false
+        },
+        "victory": {
+          "row": 5,
+          "frames": 4,
+          "fps": 7,
+          "loop": true
+        }
+      }
+    },
+    "fire_grunt": {
+      "path": "assets/sprites/fire_grunt_sheet.png",
+      "frameW": 240,
+      "frameH": 240,
+      "anchorY": 222,
+      "animations": {
+        "idle": {
+          "row": 0,
+          "frames": 4,
+          "fps": 6,
+          "loop": true
+        },
+        "run": {
+          "row": 1,
+          "frames": 4,
+          "fps": 9,
+          "loop": true
+        },
+        "attack_spear": {
+          "row": 2,
+          "frames": 4,
+          "fps": 10,
+          "loop": false
+        },
+        "hurt": {
+          "row": 3,
+          "frames": 4,
+          "fps": 9,
+          "loop": false
+        },
+        "defeat": {
+          "row": 4,
+          "frames": 4,
+          "fps": 8,
+          "loop": false
+        }
+      }
+    },
+    "firebender": {
+      "path": "assets/sprites/firebender_sheet.png",
+      "frameW": 240,
+      "frameH": 240,
+      "anchorY": 222,
+      "animations": {
+        "idle": {
+          "row": 0,
+          "frames": 4,
+          "fps": 6,
+          "loop": true
+        },
+        "move": {
+          "row": 1,
+          "frames": 4,
+          "fps": 8,
+          "loop": true
+        },
+        "cast_fireball": {
+          "row": 2,
+          "frames": 4,
+          "fps": 10,
+          "loop": false
+        },
+        "flame_kick": {
+          "row": 3,
+          "frames": 4,
+          "fps": 10,
+          "loop": false
+        },
+        "hurt_defeat": {
+          "row": 4,
+          "frames": 4,
+          "fps": 8,
+          "loop": false
+        }
+      }
+    },
+    "shield_captain": {
+      "path": "assets/sprites/shield_captain_sheet.png",
+      "frameW": 240,
+      "frameH": 240,
+      "anchorY": 222,
+      "animations": {
+        "guard_walk": {
+          "row": 0,
+          "frames": 4,
+          "fps": 6,
+          "loop": true
+        },
+        "shield_bash": {
+          "row": 1,
+          "frames": 4,
+          "fps": 9,
+          "loop": false
+        },
+        "heavy_slash": {
+          "row": 2,
+          "frames": 4,
+          "fps": 9,
+          "loop": false
+        },
+        "guard_break": {
+          "row": 3,
+          "frames": 4,
+          "fps": 8,
+          "loop": false
+        },
+        "defeat": {
+          "row": 4,
+          "frames": 4,
+          "fps": 7,
+          "loop": false
+        }
+      }
+    },
+    "zuko_boss": {
+      "path": "assets/sprites/zuko_boss_sheet.png",
+      "frameW": 260,
+      "frameH": 260,
+      "anchorY": 240,
+      "animations": {
+        "idle": {
+          "row": 0,
+          "frames": 4,
+          "fps": 7,
+          "loop": true
+        },
+        "rush": {
+          "row": 1,
+          "frames": 4,
+          "fps": 10,
+          "loop": true
+        },
+        "fire_daggers": {
+          "row": 2,
+          "frames": 4,
+          "fps": 11,
+          "loop": false
+        },
+        "blaze_kick": {
+          "row": 3,
+          "frames": 4,
+          "fps": 10,
+          "loop": false
+        },
+        "dragon_volley": {
+          "row": 4,
+          "frames": 4,
+          "fps": 9,
+          "loop": false
+        },
+        "enrage": {
+          "row": 5,
+          "frames": 4,
+          "fps": 10,
+          "loop": true
+        },
+        "hurt": {
+          "row": 6,
+          "frames": 4,
+          "fps": 9,
+          "loop": false
+        },
+        "defeat": {
+          "row": 7,
+          "frames": 4,
+          "fps": 7,
+          "loop": false
+        }
+      }
+    },
+    "zhao_boss": {
+      "path": "assets/sprites/zhao_boss_sheet.png",
+      "frameW": 260,
+      "frameH": 260,
+      "anchorY": 240,
+      "animations": {
+        "idle": {
+          "row": 0,
+          "frames": 4,
+          "fps": 7,
+          "loop": true
+        },
+        "rush": {
+          "row": 1,
+          "frames": 4,
+          "fps": 10,
+          "loop": true
+        },
+        "fire_daggers": {
+          "row": 2,
+          "frames": 4,
+          "fps": 11,
+          "loop": false
+        },
+        "blaze_kick": {
+          "row": 3,
+          "frames": 4,
+          "fps": 10,
+          "loop": false
+        },
+        "dragon_volley": {
+          "row": 4,
+          "frames": 4,
+          "fps": 9,
+          "loop": false
+        },
+        "enrage": {
+          "row": 5,
+          "frames": 4,
+          "fps": 10,
+          "loop": true
+        },
+        "hurt": {
+          "row": 6,
+          "frames": 4,
+          "fps": 9,
+          "loop": false
+        },
+        "defeat": {
+          "row": 7,
+          "frames": 4,
+          "fps": 7,
+          "loop": false
+        }
+      }
+    },
+    "bumi_boss": {
+      "path": "assets/sprites/bumi_boss_sheet.png",
+      "frameW": 260,
+      "frameH": 260,
+      "anchorY": 240,
+      "animations": {
+        "idle": {
+          "row": 0,
+          "frames": 4,
+          "fps": 7,
+          "loop": true
+        },
+        "rush": {
+          "row": 1,
+          "frames": 4,
+          "fps": 10,
+          "loop": true
+        },
+        "fire_daggers": {
+          "row": 2,
+          "frames": 4,
+          "fps": 11,
+          "loop": false
+        },
+        "blaze_kick": {
+          "row": 3,
+          "frames": 4,
+          "fps": 10,
+          "loop": false
+        },
+        "dragon_volley": {
+          "row": 4,
+          "frames": 4,
+          "fps": 9,
+          "loop": false
+        },
+        "enrage": {
+          "row": 5,
+          "frames": 4,
+          "fps": 10,
+          "loop": true
+        },
+        "hurt": {
+          "row": 6,
+          "frames": 4,
+          "fps": 9,
+          "loop": false
+        },
+        "defeat": {
+          "row": 7,
+          "frames": 4,
+          "fps": 7,
+          "loop": false
+        }
+      }
+    },
+    "azula_boss": {
+      "path": "assets/sprites/azula_boss_sheet.png",
+      "frameW": 260,
+      "frameH": 260,
+      "anchorY": 240,
+      "animations": {
+        "idle": {
+          "row": 0,
+          "frames": 4,
+          "fps": 7,
+          "loop": true
+        },
+        "rush": {
+          "row": 1,
+          "frames": 4,
+          "fps": 10,
+          "loop": true
+        },
+        "fire_daggers": {
+          "row": 2,
+          "frames": 4,
+          "fps": 11,
+          "loop": false
+        },
+        "blaze_kick": {
+          "row": 3,
+          "frames": 4,
+          "fps": 10,
+          "loop": false
+        },
+        "dragon_volley": {
+          "row": 4,
+          "frames": 4,
+          "fps": 9,
+          "loop": false
+        },
+        "enrage": {
+          "row": 5,
+          "frames": 4,
+          "fps": 10,
+          "loop": true
+        },
+        "hurt": {
+          "row": 6,
+          "frames": 4,
+          "fps": 9,
+          "loop": false
+        },
+        "defeat": {
+          "row": 7,
+          "frames": 4,
+          "fps": 7,
+          "loop": false
+        }
+      }
+    },
+    "ozai_boss": {
+      "path": "assets/sprites/ozai_boss_sheet.png",
+      "frameW": 260,
+      "frameH": 260,
+      "anchorY": 240,
+      "animations": {
+        "idle": {
+          "row": 0,
+          "frames": 4,
+          "fps": 7,
+          "loop": true
+        },
+        "rush": {
+          "row": 1,
+          "frames": 4,
+          "fps": 10,
+          "loop": true
+        },
+        "fire_daggers": {
+          "row": 2,
+          "frames": 4,
+          "fps": 11,
+          "loop": false
+        },
+        "blaze_kick": {
+          "row": 3,
+          "frames": 4,
+          "fps": 10,
+          "loop": false
+        },
+        "dragon_volley": {
+          "row": 4,
+          "frames": 4,
+          "fps": 9,
+          "loop": false
+        },
+        "enrage": {
+          "row": 5,
+          "frames": 4,
+          "fps": 10,
+          "loop": true
+        },
+        "hurt": {
+          "row": 6,
+          "frames": 4,
+          "fps": 9,
+          "loop": false
+        },
+        "defeat": {
+          "row": 7,
+          "frames": 4,
+          "fps": 7,
+          "loop": false
+        }
+      }
+    },
+    "gyatso_boss": {
+      "path": "assets/sprites/gyatso_boss_sheet.png",
+      "frameW": 260,
+      "frameH": 260,
+      "anchorY": 240,
+      "animations": {
+        "idle": {
+          "row": 0,
+          "frames": 4,
+          "fps": 7,
+          "loop": true
+        },
+        "rush": {
+          "row": 1,
+          "frames": 4,
+          "fps": 10,
+          "loop": true
+        },
+        "fire_daggers": {
+          "row": 2,
+          "frames": 4,
+          "fps": 11,
+          "loop": false
+        },
+        "blaze_kick": {
+          "row": 3,
+          "frames": 4,
+          "fps": 10,
+          "loop": false
+        },
+        "dragon_volley": {
+          "row": 4,
+          "frames": 4,
+          "fps": 9,
+          "loop": false
+        },
+        "enrage": {
+          "row": 5,
+          "frames": 4,
+          "fps": 10,
+          "loop": true
+        },
+        "hurt": {
+          "row": 6,
+          "frames": 4,
+          "fps": 9,
+          "loop": false
+        },
+        "defeat": {
+          "row": 7,
+          "frames": 4,
+          "fps": 7,
+          "loop": false
+        }
+      }
+    },
+    "yangchen_boss": {
+      "path": "assets/sprites/yangchen_boss_sheet.png",
+      "frameW": 260,
+      "frameH": 260,
+      "anchorY": 240,
+      "animations": {
+        "idle": {
+          "row": 0,
+          "frames": 4,
+          "fps": 7,
+          "loop": true
+        },
+        "rush": {
+          "row": 1,
+          "frames": 4,
+          "fps": 10,
+          "loop": true
+        },
+        "fire_daggers": {
+          "row": 2,
+          "frames": 4,
+          "fps": 11,
+          "loop": false
+        },
+        "blaze_kick": {
+          "row": 3,
+          "frames": 4,
+          "fps": 10,
+          "loop": false
+        },
+        "dragon_volley": {
+          "row": 4,
+          "frames": 4,
+          "fps": 9,
+          "loop": false
+        },
+        "enrage": {
+          "row": 5,
+          "frames": 4,
+          "fps": 10,
+          "loop": true
+        },
+        "hurt": {
+          "row": 6,
+          "frames": 4,
+          "fps": 9,
+          "loop": false
+        },
+        "defeat": {
+          "row": 7,
+          "frames": 4,
+          "fps": 7,
+          "loop": false
+        }
+      }
+    },
+    "long_feng_boss": {
+      "path": "assets/sprites/long_feng_boss_sheet.png",
+      "frameW": 260,
+      "frameH": 260,
+      "anchorY": 240,
+      "animations": {
+        "idle": {
+          "row": 0,
+          "frames": 4,
+          "fps": 7,
+          "loop": true
+        },
+        "rush": {
+          "row": 1,
+          "frames": 4,
+          "fps": 10,
+          "loop": true
+        },
+        "fire_daggers": {
+          "row": 2,
+          "frames": 4,
+          "fps": 11,
+          "loop": false
+        },
+        "blaze_kick": {
+          "row": 3,
+          "frames": 4,
+          "fps": 10,
+          "loop": false
+        },
+        "dragon_volley": {
+          "row": 4,
+          "frames": 4,
+          "fps": 9,
+          "loop": false
+        },
+        "enrage": {
+          "row": 5,
+          "frames": 4,
+          "fps": 10,
+          "loop": true
+        },
+        "hurt": {
+          "row": 6,
+          "frames": 4,
+          "fps": 9,
+          "loop": false
+        },
+        "defeat": {
+          "row": 7,
+          "frames": 4,
+          "fps": 7,
+          "loop": false
+        }
+      }
+    },
+    "wan_shi_tong_boss": {
+      "path": "assets/sprites/wan_shi_tong_boss_sheet.png",
+      "frameW": 260,
+      "frameH": 260,
+      "anchorY": 240,
+      "animations": {
+        "idle": {
+          "row": 0,
+          "frames": 4,
+          "fps": 7,
+          "loop": true
+        },
+        "rush": {
+          "row": 1,
+          "frames": 4,
+          "fps": 10,
+          "loop": true
+        },
+        "fire_daggers": {
+          "row": 2,
+          "frames": 4,
+          "fps": 11,
+          "loop": false
+        },
+        "blaze_kick": {
+          "row": 3,
+          "frames": 4,
+          "fps": 10,
+          "loop": false
+        },
+        "dragon_volley": {
+          "row": 4,
+          "frames": 4,
+          "fps": 9,
+          "loop": false
+        },
+        "enrage": {
+          "row": 5,
+          "frames": 4,
+          "fps": 10,
+          "loop": true
+        },
+        "hurt": {
+          "row": 6,
+          "frames": 4,
+          "fps": 9,
+          "loop": false
+        },
+        "defeat": {
+          "row": 7,
+          "frames": 4,
+          "fps": 7,
+          "loop": false
+        }
+      }
+    },
+    "combustion_man_boss": {
+      "path": "assets/sprites/combustion_man_boss_sheet.png",
+      "frameW": 260,
+      "frameH": 260,
+      "anchorY": 240,
+      "animations": {
+        "idle": {
+          "row": 0,
+          "frames": 4,
+          "fps": 7,
+          "loop": true
+        },
+        "rush": {
+          "row": 1,
+          "frames": 4,
+          "fps": 10,
+          "loop": true
+        },
+        "fire_daggers": {
+          "row": 2,
+          "frames": 4,
+          "fps": 11,
+          "loop": false
+        },
+        "blaze_kick": {
+          "row": 3,
+          "frames": 4,
+          "fps": 10,
+          "loop": false
+        },
+        "dragon_volley": {
+          "row": 4,
+          "frames": 4,
+          "fps": 9,
+          "loop": false
+        },
+        "enrage": {
+          "row": 5,
+          "frames": 4,
+          "fps": 10,
+          "loop": true
+        },
+        "hurt": {
+          "row": 6,
+          "frames": 4,
+          "fps": 9,
+          "loop": false
+        },
+        "defeat": {
+          "row": 7,
+          "frames": 4,
+          "fps": 7,
+          "loop": false
+        }
+      }
+    },
+    "the_boulder_boss": {
+      "path": "assets/sprites/the_boulder_boss_sheet.png",
+      "frameW": 260,
+      "frameH": 260,
+      "anchorY": 240,
+      "animations": {
+        "idle": {
+          "row": 0,
+          "frames": 4,
+          "fps": 7,
+          "loop": true
+        },
+        "rush": {
+          "row": 1,
+          "frames": 4,
+          "fps": 10,
+          "loop": true
+        },
+        "fire_daggers": {
+          "row": 2,
+          "frames": 4,
+          "fps": 11,
+          "loop": false
+        },
+        "blaze_kick": {
+          "row": 3,
+          "frames": 4,
+          "fps": 10,
+          "loop": false
+        },
+        "dragon_volley": {
+          "row": 4,
+          "frames": 4,
+          "fps": 9,
+          "loop": false
+        },
+        "enrage": {
+          "row": 5,
+          "frames": 4,
+          "fps": 10,
+          "loop": true
+        },
+        "hurt": {
+          "row": 6,
+          "frames": 4,
+          "fps": 9,
+          "loop": false
+        },
+        "defeat": {
+          "row": 7,
+          "frames": 4,
+          "fps": 7,
+          "loop": false
+        }
+      }
+    },
+    "zuko_blue_spirit": {
+      "path": "assets/sprites/zuko_blue_spirit_sheet.png",
+      "frameW": 240,
+      "frameH": 240,
+      "anchorY": 222,
+      "animations": {
+        "slash": {
+          "row": 0,
+          "frames": 4,
+          "fps": 10,
+          "loop": false
+        }
+      }
+    },
+    "suki_assist": {
+      "path": "assets/sprites/suki_assist_sheet.png",
+      "frameW": 240,
+      "frameH": 240,
+      "anchorY": 222,
+      "animations": {
+        "fan_dance": {
+          "row": 0,
+          "frames": 4,
+          "fps": 10,
+          "loop": false
+        }
+      }
+    },
+    "dai_li_agent": {
+      "path": "assets/sprites/dai_li_agent_sheet.png",
+      "frameW": 240,
+      "frameH": 240,
+      "anchorY": 222,
+      "animations": {
+        "idle": {
+          "row": 0,
+          "frames": 4,
+          "fps": 6,
+          "loop": true
+        },
+        "run": {
+          "row": 1,
+          "frames": 4,
+          "fps": 9,
+          "loop": true
+        },
+        "attack_spear": {
+          "row": 2,
+          "frames": 4,
+          "fps": 10,
+          "loop": false
+        },
+        "hurt": {
+          "row": 3,
+          "frames": 4,
+          "fps": 9,
+          "loop": false
+        },
+        "defeat": {
+          "row": 4,
+          "frames": 4,
+          "fps": 8,
+          "loop": false
+        }
+      }
+    },
+    "sandbender": {
+      "path": "assets/sprites/sandbender_sheet.png",
+      "frameW": 240,
+      "frameH": 240,
+      "anchorY": 222,
+      "animations": {
+        "idle": {
+          "row": 0,
+          "frames": 4,
+          "fps": 6,
+          "loop": true
+        },
+        "run": {
+          "row": 1,
+          "frames": 4,
+          "fps": 9,
+          "loop": true
+        },
+        "attack_spear": {
+          "row": 2,
+          "frames": 4,
+          "fps": 10,
+          "loop": false
+        },
+        "hurt": {
+          "row": 3,
+          "frames": 4,
+          "fps": 9,
+          "loop": false
+        },
+        "defeat": {
+          "row": 4,
+          "frames": 4,
+          "fps": 8,
+          "loop": false
+        }
+      }
+    },
+    "buzzard_wasp": {
+      "path": "assets/sprites/buzzard_wasp_sheet.png",
+      "frameW": 240,
+      "frameH": 240,
+      "anchorY": 222,
+      "animations": {
+        "idle": {
+          "row": 0,
+          "frames": 4,
+          "fps": 6,
+          "loop": true
+        },
+        "run": {
+          "row": 1,
+          "frames": 4,
+          "fps": 9,
+          "loop": true
+        },
+        "attack_spear": {
+          "row": 2,
+          "frames": 4,
+          "fps": 10,
+          "loop": false
+        },
+        "hurt": {
+          "row": 3,
+          "frames": 4,
+          "fps": 9,
+          "loop": false
+        },
+        "defeat": {
+          "row": 4,
+          "frames": 4,
+          "fps": 8,
+          "loop": false
+        }
+      }
+    },
+    "fire_tank": {
+      "path": "assets/sprites/fire_tank_sheet.png",
+      "frameW": 240,
+      "frameH": 240,
+      "anchorY": 222,
+      "animations": {
+        "idle": {
+          "row": 0,
+          "frames": 4,
+          "fps": 6,
+          "loop": true
+        },
+        "run": {
+          "row": 1,
+          "frames": 4,
+          "fps": 9,
+          "loop": true
+        },
+        "attack_spear": {
+          "row": 2,
+          "frames": 4,
+          "fps": 10,
+          "loop": false
+        },
+        "hurt": {
+          "row": 3,
+          "frames": 4,
+          "fps": 9,
+          "loop": false
+        },
+        "defeat": {
+          "row": 4,
+          "frames": 4,
+          "fps": 8,
+          "loop": false
+        }
+      }
+    },
+    "mai_ty_lee": {
+      "path": "assets/sprites/mai_ty_lee_sheet.png",
+      "frameW": 240,
+      "frameH": 240,
+      "anchorY": 222,
+      "animations": {
+        "idle": {
+          "row": 0,
+          "frames": 4,
+          "fps": 6,
+          "loop": true
+        },
+        "run": {
+          "row": 1,
+          "frames": 4,
+          "fps": 9,
+          "loop": true
+        },
+        "attack_spear": {
+          "row": 2,
+          "frames": 4,
+          "fps": 10,
+          "loop": false
+        },
+        "hurt": {
+          "row": 3,
+          "frames": 4,
+          "fps": 9,
+          "loop": false
+        },
+        "defeat": {
+          "row": 4,
+          "frames": 4,
+          "fps": 8,
+          "loop": false
+        }
+      }
+    },
+    "mai_enemy": {
+      "path": "assets/sprites/mai_enemy_sheet.png",
+      "frameW": 240,
+      "frameH": 240,
+      "anchorY": 222,
+      "animations": {
+        "idle": {
+          "row": 0,
+          "frames": 4,
+          "fps": 6,
+          "loop": true
+        },
+        "run": {
+          "row": 1,
+          "frames": 4,
+          "fps": 9,
+          "loop": true
+        },
+        "attack_spear": {
+          "row": 2,
+          "frames": 4,
+          "fps": 10,
+          "loop": false
+        },
+        "hurt": {
+          "row": 3,
+          "frames": 4,
+          "fps": 9,
+          "loop": false
+        },
+        "defeat": {
+          "row": 4,
+          "frames": 4,
+          "fps": 8,
+          "loop": false
+        }
+      }
+    },
+    "unagi_boss": {
+      "path": "assets/sprites/unagi_boss_sheet.png",
+      "frameW": 260,
+      "frameH": 260,
+      "anchorY": 240,
+      "animations": {
+        "idle": {
+          "row": 0,
+          "frames": 4,
+          "fps": 7,
+          "loop": true
+        },
+        "rush": {
+          "row": 1,
+          "frames": 4,
+          "fps": 10,
+          "loop": true
+        },
+        "fire_daggers": {
+          "row": 2,
+          "frames": 4,
+          "fps": 11,
+          "loop": false
+        },
+        "blaze_kick": {
+          "row": 3,
+          "frames": 4,
+          "fps": 10,
+          "loop": false
+        },
+        "dragon_volley": {
+          "row": 4,
+          "frames": 4,
+          "fps": 9,
+          "loop": false
+        },
+        "enrage": {
+          "row": 5,
+          "frames": 4,
+          "fps": 10,
+          "loop": true
+        },
+        "hurt": {
+          "row": 6,
+          "frames": 4,
+          "fps": 9,
+          "loop": false
+        },
+        "defeat": {
+          "row": 7,
+          "frames": 4,
+          "fps": 7,
+          "loop": false
+        }
+      }
+    },
+    "jet_boss": {
+      "path": "assets/sprites/jet_boss_sheet.png",
+      "frameW": 260,
+      "frameH": 260,
+      "anchorY": 240,
+      "animations": {
+        "idle": {
+          "row": 0,
+          "frames": 4,
+          "fps": 7,
+          "loop": true
+        },
+        "rush": {
+          "row": 1,
+          "frames": 4,
+          "fps": 10,
+          "loop": true
+        },
+        "fire_daggers": {
+          "row": 2,
+          "frames": 4,
+          "fps": 11,
+          "loop": false
+        },
+        "blaze_kick": {
+          "row": 3,
+          "frames": 4,
+          "fps": 10,
+          "loop": false
+        },
+        "dragon_volley": {
+          "row": 4,
+          "frames": 4,
+          "fps": 9,
+          "loop": false
+        },
+        "enrage": {
+          "row": 5,
+          "frames": 4,
+          "fps": 10,
+          "loop": true
+        },
+        "hurt": {
+          "row": 6,
+          "frames": 4,
+          "fps": 9,
+          "loop": false
+        },
+        "defeat": {
+          "row": 7,
+          "frames": 4,
+          "fps": 7,
+          "loop": false
+        }
+      }
+    },
+    "huu_swamp_boss": {
+      "path": "assets/sprites/huu_swamp_boss_sheet.png",
+      "frameW": 260,
+      "frameH": 260,
+      "anchorY": 240,
+      "animations": {
+        "idle": {
+          "row": 0,
+          "frames": 4,
+          "fps": 7,
+          "loop": true
+        },
+        "rush": {
+          "row": 1,
+          "frames": 4,
+          "fps": 10,
+          "loop": true
+        },
+        "fire_daggers": {
+          "row": 2,
+          "frames": 4,
+          "fps": 11,
+          "loop": false
+        },
+        "blaze_kick": {
+          "row": 3,
+          "frames": 4,
+          "fps": 10,
+          "loop": false
+        },
+        "dragon_volley": {
+          "row": 4,
+          "frames": 4,
+          "fps": 9,
+          "loop": false
+        },
+        "enrage": {
+          "row": 5,
+          "frames": 4,
+          "fps": 10,
+          "loop": true
+        },
+        "hurt": {
+          "row": 6,
+          "frames": 4,
+          "fps": 9,
+          "loop": false
+        },
+        "defeat": {
+          "row": 7,
+          "frames": 4,
+          "fps": 7,
+          "loop": false
+        }
+      }
+    },
+    "sea_serpent_boss": {
+      "path": "assets/sprites/sea_serpent_boss_sheet.png",
+      "frameW": 260,
+      "frameH": 260,
+      "anchorY": 240,
+      "animations": {
+        "idle": {
+          "row": 0,
+          "frames": 4,
+          "fps": 7,
+          "loop": true
+        },
+        "rush": {
+          "row": 1,
+          "frames": 4,
+          "fps": 10,
+          "loop": true
+        },
+        "fire_daggers": {
+          "row": 2,
+          "frames": 4,
+          "fps": 11,
+          "loop": false
+        },
+        "blaze_kick": {
+          "row": 3,
+          "frames": 4,
+          "fps": 10,
+          "loop": false
+        },
+        "dragon_volley": {
+          "row": 4,
+          "frames": 4,
+          "fps": 9,
+          "loop": false
+        },
+        "enrage": {
+          "row": 5,
+          "frames": 4,
+          "fps": 10,
+          "loop": true
+        },
+        "hurt": {
+          "row": 6,
+          "frames": 4,
+          "fps": 9,
+          "loop": false
+        },
+        "defeat": {
+          "row": 7,
+          "frames": 4,
+          "fps": 7,
+          "loop": false
+        }
+      }
+    },
+    "piandao_boss": {
+      "path": "assets/sprites/piandao_boss_sheet.png",
+      "frameW": 260,
+      "frameH": 260,
+      "anchorY": 240,
+      "animations": {
+        "idle": {
+          "row": 0,
+          "frames": 4,
+          "fps": 7,
+          "loop": true
+        },
+        "rush": {
+          "row": 1,
+          "frames": 4,
+          "fps": 10,
+          "loop": true
+        },
+        "fire_daggers": {
+          "row": 2,
+          "frames": 4,
+          "fps": 11,
+          "loop": false
+        },
+        "blaze_kick": {
+          "row": 3,
+          "frames": 4,
+          "fps": 10,
+          "loop": false
+        },
+        "dragon_volley": {
+          "row": 4,
+          "frames": 4,
+          "fps": 9,
+          "loop": false
+        },
+        "enrage": {
+          "row": 5,
+          "frames": 4,
+          "fps": 10,
+          "loop": true
+        },
+        "hurt": {
+          "row": 6,
+          "frames": 4,
+          "fps": 9,
+          "loop": false
+        },
+        "defeat": {
+          "row": 7,
+          "frames": 4,
+          "fps": 7,
+          "loop": false
+        }
+      }
+    },
+    "hama_boss": {
+      "path": "assets/sprites/hama_boss_sheet.png",
+      "frameW": 260,
+      "frameH": 260,
+      "anchorY": 240,
+      "animations": {
+        "idle": {
+          "row": 0,
+          "frames": 4,
+          "fps": 7,
+          "loop": true
+        },
+        "rush": {
+          "row": 1,
+          "frames": 4,
+          "fps": 10,
+          "loop": true
+        },
+        "fire_daggers": {
+          "row": 2,
+          "frames": 4,
+          "fps": 11,
+          "loop": false
+        },
+        "blaze_kick": {
+          "row": 3,
+          "frames": 4,
+          "fps": 10,
+          "loop": false
+        },
+        "dragon_volley": {
+          "row": 4,
+          "frames": 4,
+          "fps": 9,
+          "loop": false
+        },
+        "enrage": {
+          "row": 5,
+          "frames": 4,
+          "fps": 10,
+          "loop": true
+        },
+        "hurt": {
+          "row": 6,
+          "frames": 4,
+          "fps": 9,
+          "loop": false
+        },
+        "defeat": {
+          "row": 7,
+          "frames": 4,
+          "fps": 7,
+          "loop": false
+        }
+      }
+    },
+    "iroh_combat_boss": {
+      "path": "assets/sprites/iroh_combat_boss_sheet.png",
+      "frameW": 260,
+      "frameH": 260,
+      "anchorY": 240,
+      "animations": {
+        "idle": {
+          "row": 0,
+          "frames": 4,
+          "fps": 7,
+          "loop": true
+        },
+        "rush": {
+          "row": 1,
+          "frames": 4,
+          "fps": 10,
+          "loop": true
+        },
+        "fire_daggers": {
+          "row": 2,
+          "frames": 4,
+          "fps": 11,
+          "loop": false
+        },
+        "blaze_kick": {
+          "row": 3,
+          "frames": 4,
+          "fps": 10,
+          "loop": false
+        },
+        "dragon_volley": {
+          "row": 4,
+          "frames": 4,
+          "fps": 9,
+          "loop": false
+        },
+        "enrage": {
+          "row": 5,
+          "frames": 4,
+          "fps": 10,
+          "loop": true
+        },
+        "hurt": {
+          "row": 6,
+          "frames": 4,
+          "fps": 9,
+          "loop": false
+        },
+        "defeat": {
+          "row": 7,
+          "frames": 4,
+          "fps": 7,
+          "loop": false
+        }
+      }
+    },
+    "pakku_boss": {
+      "path": "assets/sprites/pakku_boss_sheet.png",
+      "frameW": 260,
+      "frameH": 260,
+      "anchorY": 240,
+      "animations": {
+        "idle": {
+          "row": 0,
+          "frames": 4,
+          "fps": 7,
+          "loop": true
+        },
+        "rush": {
+          "row": 1,
+          "frames": 4,
+          "fps": 10,
+          "loop": true
+        },
+        "fire_daggers": {
+          "row": 2,
+          "frames": 4,
+          "fps": 11,
+          "loop": false
+        },
+        "blaze_kick": {
+          "row": 3,
+          "frames": 4,
+          "fps": 10,
+          "loop": false
+        },
+        "dragon_volley": {
+          "row": 4,
+          "frames": 4,
+          "fps": 9,
+          "loop": false
+        },
+        "enrage": {
+          "row": 5,
+          "frames": 4,
+          "fps": 10,
+          "loop": true
+        },
+        "hurt": {
+          "row": 6,
+          "frames": 4,
+          "fps": 9,
+          "loop": false
+        },
+        "defeat": {
+          "row": 7,
+          "frames": 4,
+          "fps": 7,
+          "loop": false
+        }
+      }
+    },
+    "koh_boss": {
+      "path": "assets/sprites/koh_boss_sheet.png",
+      "frameW": 260,
+      "frameH": 260,
+      "anchorY": 240,
+      "animations": {
+        "idle": {
+          "row": 0,
+          "frames": 4,
+          "fps": 7,
+          "loop": true
+        },
+        "rush": {
+          "row": 1,
+          "frames": 4,
+          "fps": 10,
+          "loop": true
+        },
+        "fire_daggers": {
+          "row": 2,
+          "frames": 4,
+          "fps": 11,
+          "loop": false
+        },
+        "blaze_kick": {
+          "row": 3,
+          "frames": 4,
+          "fps": 10,
+          "loop": false
+        },
+        "dragon_volley": {
+          "row": 4,
+          "frames": 4,
+          "fps": 9,
+          "loop": false
+        },
+        "enrage": {
+          "row": 5,
+          "frames": 4,
+          "fps": 10,
+          "loop": true
+        },
+        "hurt": {
+          "row": 6,
+          "frames": 4,
+          "fps": 9,
+          "loop": false
+        },
+        "defeat": {
+          "row": 7,
+          "frames": 4,
+          "fps": 7,
+          "loop": false
+        }
+      }
+    },
+    "warden_boss": {
+      "path": "assets/sprites/warden_boss_sheet.png",
+      "frameW": 260,
+      "frameH": 260,
+      "anchorY": 240,
+      "animations": {
+        "idle": {
+          "row": 0,
+          "frames": 4,
+          "fps": 7,
+          "loop": true
+        },
+        "rush": {
+          "row": 1,
+          "frames": 4,
+          "fps": 10,
+          "loop": true
+        },
+        "fire_daggers": {
+          "row": 2,
+          "frames": 4,
+          "fps": 11,
+          "loop": false
+        },
+        "blaze_kick": {
+          "row": 3,
+          "frames": 4,
+          "fps": 10,
+          "loop": false
+        },
+        "dragon_volley": {
+          "row": 4,
+          "frames": 4,
+          "fps": 9,
+          "loop": false
+        },
+        "enrage": {
+          "row": 5,
+          "frames": 4,
+          "fps": 10,
+          "loop": true
+        },
+        "hurt": {
+          "row": 6,
+          "frames": 4,
+          "fps": 9,
+          "loop": false
+        },
+        "defeat": {
+          "row": 7,
+          "frames": 4,
+          "fps": 7,
+          "loop": false
+        }
+      }
+    },
+    "ran_shaw_dragon_boss": {
+      "path": "assets/sprites/ran_shaw_dragon_boss_sheet.png",
+      "frameW": 260,
+      "frameH": 260,
+      "anchorY": 240,
+      "animations": {
+        "idle": {
+          "row": 0,
+          "frames": 4,
+          "fps": 7,
+          "loop": true
+        },
+        "rush": {
+          "row": 1,
+          "frames": 4,
+          "fps": 10,
+          "loop": true
+        },
+        "fire_daggers": {
+          "row": 2,
+          "frames": 4,
+          "fps": 11,
+          "loop": false
+        },
+        "blaze_kick": {
+          "row": 3,
+          "frames": 4,
+          "fps": 10,
+          "loop": false
+        },
+        "dragon_volley": {
+          "row": 4,
+          "frames": 4,
+          "fps": 9,
+          "loop": false
+        },
+        "enrage": {
+          "row": 5,
+          "frames": 4,
+          "fps": 10,
+          "loop": true
+        },
+        "hurt": {
+          "row": 6,
+          "frames": 4,
+          "fps": 9,
+          "loop": false
+        },
+        "defeat": {
+          "row": 7,
+          "frames": 4,
+          "fps": 7,
+          "loop": false
+        }
+      }
+    }
+  },
+  "vfx": {
+    "path": "assets/vfx/bending_vfx_sheet.png",
+    "frameW": 160,
+    "frameH": 160,
+    "frames": 4,
+    "rows": {
+      "air_slash": 0,
+      "air_tornado": 1,
+      "water_whip_proj": 2,
+      "ice_shards": 3,
+      "earth_boulder": 4,
+      "fire_arc": 5,
+      "enemy_fireball": 6,
+      "zuko_twin_wave": 7,
+      "hit_burst": 8,
+      "spirit_heal_orb": 9,
+      "azula_blue_arc": 10,
+      "azula_blue_bolt": 11
+    }
+  },
+  "backgrounds": {
+    "vista": "assets/backgrounds/bg_00_anime_vista.png",
+    "s1_village": "assets/backgrounds/bg_stage1_village.png",
+    "s1_ship": "assets/backgrounds/bg_stage1_ship.png",
+    "s2_air_temple": "assets/backgrounds/bg_stage2_air_temple.png",
+    "s3_omashu": "assets/backgrounds/bg_stage3_omashu.png",
+    "s4_north_pole": "assets/backgrounds/bg_stage4_north_pole.png",
+    "tiles": "assets/backgrounds/tiles_and_props_sheet.png",
+    "platforms": "assets/backgrounds/platforms_sheet.png",
+    "props": "assets/backgrounds/props_sheet.png",
+    "s1_3_fortress": "assets/backgrounds/bg_s1_3_blue_spirit_fortress.png",
+    "s2_2_rumble": "assets/backgrounds/bg_s2_2_earth_rumble.png",
+    "s2_3_library": "assets/backgrounds/bg_s2_3_si_wong_library.png",
+    "s2_4_catacombs": "assets/backgrounds/bg_s2_4_crystal_catacombs.png",
+    "s3_1_black_sun": "assets/backgrounds/bg_s3_1_black_sun.png",
+    "s3_2_boiling_rock": "assets/backgrounds/bg_s3_2_boiling_rock.png",
+    "s3_3_sun_warriors": "assets/backgrounds/bg_s3_3_sun_warriors.png",
+    "s3_4_wulong": "assets/backgrounds/bg_s3_4_wulong_comet.png",
+    "s4_2_western_temple": "assets/backgrounds/bg_s4_2_western_air_temple.png",
+    "s4_4_spirit_world": "assets/backgrounds/bg_s4_4_spirit_world_yangchen.png",
+    "s2_4_drill": "assets/backgrounds/bg_s2_4_drill_inside.png",
+    "platforms_extra": "assets/backgrounds/platforms_extra_sheet.png",
+    "s1_kyoshi": "assets/backgrounds/bg_kyoshi_island.png",
+    "s1_roku_temple": "assets/backgrounds/bg_roku_fire_temple.png",
+    "s1_jet_forest": "assets/backgrounds/bg_jet_forest.png",
+    "s1_north_air": "assets/backgrounds/bg_northern_air_temple.png",
+    "s2_swamp": "assets/backgrounds/bg_foggy_swamp.png",
+    "s2_serpent": "assets/backgrounds/bg_serpents_pass.png",
+    "s2_laogai": "assets/backgrounds/bg_lake_laogai.png",
+    "s3_painted_lady": "assets/backgrounds/bg_painted_lady_river.png",
+    "s3_piandao": "assets/backgrounds/bg_piandao_estate.png",
+    "s3_hama": "assets/backgrounds/bg_hama_fullmoon_forest.png",
+    "s3_white_lotus": "assets/backgrounds/bg_white_lotus_liberation.png",
+    "s3_agni_kai": "assets/backgrounds/bg_agni_kai_palace.png",
+    "s3_airship_fleet": "assets/backgrounds/bg_airship_fleet.png",
+    "s1_coal_rig": "assets/backgrounds/bg_coal_rig.png",
+    "s1_koh_cave": "assets/backgrounds/bg_koh_spirit_cave.png"
+  },
+  "ui": {
+    "title_keyart": "assets/ui/title_keyart.png",
+    "elements": "assets/ui/elements_sheet.png",
+    "world_map": "assets/ui/world_map_4nations.png",
+    "appa_fly": "assets/sprites/appa_fly.png",
+    "koizilla": "assets/sprites/koizilla_spirit.png",
+    "hud_frame": "assets/ui/hud_frame.png",
+    "boss_bar_frame": "assets/ui/boss_bar_frame.png",
+    "dialogue_scroll": "assets/ui/dialogue_scroll.png",
+    "signpost_card": "assets/ui/signpost_card.png",
+    "stage_card": "assets/ui/stage_card.png",
+    "skill_slot": "assets/ui/skill_slot.png",
+    "button_plaque": "assets/ui/button_plaque.png",
+    "hp_fill": "assets/ui/hp_fill.png",
+    "chi_fill": "assets/ui/chi_fill.png",
+    "boss_fill": "assets/ui/boss_fill.png"
+  },
+  "portraits": {
+    "aang": "assets/portraits/aang_portrait.png",
+    "aang_avatar": "assets/portraits/aang_avatar_portrait.png",
+    "katara": "assets/portraits/katara_portrait.png",
+    "sokka": "assets/portraits/sokka_portrait.png",
+    "toph": "assets/portraits/toph_portrait.png",
+    "zuko": "assets/portraits/zuko_portrait.png",
+    "zhao": "assets/portraits/zhao_portrait.png",
+    "bumi": "assets/portraits/bumi_portrait.png",
+    "azula": "assets/portraits/azula_portrait.png",
+    "iroh": "assets/portraits/iroh_portrait.png",
+    "ozai": "assets/portraits/ozai_portrait.png",
+    "gyatso": "assets/portraits/gyatso_portrait.png",
+    "yangchen": "assets/portraits/yangchen_portrait.png",
+    "long_feng": "assets/portraits/long_feng_portrait.png",
+    "wan_shi_tong": "assets/portraits/wan_shi_tong_portrait.png",
+    "combustion_man": "assets/portraits/combustion_man_portrait.png",
+    "the_boulder": "assets/portraits/the_boulder_portrait.png",
+    "suki": "assets/portraits/suki_portrait.png",
+    "mai": "assets/portraits/mai_portrait.png",
+    "ty_lee": "assets/portraits/ty_lee_portrait.png",
+    "blue_spirit": "assets/portraits/blue_spirit_portrait.png",
+    "roku": "assets/portraits/roku_portrait.png",
+    "jet": "assets/portraits/jet_portrait.png",
+    "huu": "assets/portraits/huu_portrait.png",
+    "painted_lady": "assets/portraits/painted_lady_portrait.png",
+    "piandao": "assets/portraits/piandao_portrait.png",
+    "hama": "assets/portraits/hama_portrait.png",
+    "guru_pathik": "assets/portraits/guru_pathik_portrait.png",
+    "pakku": "assets/portraits/pakku_portrait.png",
+    "koh": "assets/portraits/koh_portrait.png",
+    "warden": "assets/portraits/warden_portrait.png",
+    "ran_shaw": "assets/portraits/ran_shaw_portrait.png"
+  },
+  "vfx_extra": {
+    "path": "assets/vfx/vfx_extra_sheet.png",
+    "frameW": 160,
+    "frameH": 160,
+    "frames": 4,
+    "rows": {
+      "lightning_bolt": 0,
+      "rainbow_dragon_fire": 1,
+      "energybending_orb": 2,
+      "crystal_spikes": 3
+    }
+  }
+}
