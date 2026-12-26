@@ -1188,6 +1188,7 @@
       }
 
       if (this.dead) {
+        this.flashTimer = 0;
         this.removeTimer -= dt;
         this.vx *= 0.86;
         this.applyPhysics(dt, game.world);

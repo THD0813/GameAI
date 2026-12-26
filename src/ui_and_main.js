@@ -270,6 +270,12 @@
       this.projectiles = [];
       this.companions = [];
       this.activeBoss = null;
+      this.victoryDelayTimer = 0;
+      this.slowmoTimer = 0;
+      this.hitstopTimer = 0;
+      this.particles.particles = [];
+      this.particles.vfxAnims = [];
+      this.particles.texts = [];
       this.camera.unlock();
       this.camera.x = 0;
       this.score = 0;
@@ -343,26 +349,22 @@
     }
 
     onBossDefeated(boss) {
-      this.slowmoTimer = 1.6;
+      this.slowmoTimer = 0.85;
       this.projectiles = [];
-      this.camera.shake(16, 0.65);
+      this.player.afterimages = [];
+      for (const e of this.enemies) {
+        if (!e.isBoss && !e.dead) {
+          e.dead = true;
+          e.removeTimer = 0.45;
+          e.telegraphText = "";
+        }
+      }
+      this.camera.shake(14, 0.55);
       window.GameAudio.sfx("victory");
       window.GameAudio.setBgm("explore");
       this.clearedStages.add(this.currentStage);
       this._saveProgress();
-      const meta = (window.STAGES_META || [])[this.currentStage] || {};
-      const vicKey = meta.victoryKey || "s1_victory";
-      setTimeout(() => {
-        if (this.bossRushActive) {
-          this.player.state = "victory";
-          this.mode = "victory";
-        } else {
-          this.startDialogue(window.STORY_SCRIPTS[vicKey] || window.STORY_SCRIPTS.s1_victory, () => {
-            this.player.state = "victory";
-            this.mode = "victory";
-          });
-        }
-      }, 1400);
+      this.victoryDelayTimer = 1.15;
     }
 
     loop(ts) {
@@ -405,9 +407,30 @@
         this.particles.update(rawDt);
         this.player.update(rawDt, this.input, this);
         if (this.input.wasPressed("Enter")) {
-          this.startNewStage(false, this.currentStage < 2 ? this.currentStage + 1 : 0);
+          const totalStages = (window.STAGES_META || []).length;
+          this.startNewStage(false, this.currentStage < totalStages - 1 ? this.currentStage + 1 : 0);
         }
         return;
+      }
+
+      if (this.victoryDelayTimer > 0 && !this.dialogueActive) {
+        this.victoryDelayTimer -= rawDt;
+        if (this.victoryDelayTimer <= 0) {
+          this.victoryDelayTimer = 0;
+          this.slowmoTimer = 0;
+          this.activeBoss = null;
+          const meta = (window.STAGES_META || [])[this.currentStage] || {};
+          const vicKey = meta.victoryKey || "s1_victory";
+          if (this.bossRushActive) {
+            this.player.state = "victory";
+            this.mode = "victory";
+          } else {
+            this.startDialogue(window.STORY_SCRIPTS[vicKey] || window.STORY_SCRIPTS.s1_victory, () => {
+              this.player.state = "victory";
+              this.mode = "victory";
+            });
+          }
+        }
       }
 
       if (this.input.wasPressed("Escape", "KeyP") && !this.dialogueActive) {
@@ -592,7 +615,9 @@
       this.particles.drawWeatherScreen(ctx, this.player.x >= 4600);
 
       // 4. Anime HUD, Boss Bar, Banners & Dialogue Overlay
-      this.renderHUD(ctx);
+      if (this.mode !== "victory") {
+        this.renderHUD(ctx);
+      }
 
       if (this.dialogueActive) {
         this.renderDialogueBox(ctx);

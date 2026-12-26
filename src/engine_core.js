@@ -56,24 +56,41 @@
       const sx = col * meta.frameW;
       const sy = anim.row * meta.frameH;
 
+      const dw = Math.round(meta.frameW * scale);
+      const dh = Math.round(meta.frameH * scale);
+      const dx = Math.round(-dw * 0.5);
+      const dy = Math.round(-meta.anchorY * scale);
+
       ctx.save();
       ctx.translate(Math.round(worldX), Math.round(worldY));
-      ctx.scale(facing * scale, scale);
+      ctx.scale(facing, 1);
       ctx.globalAlpha = alpha;
-      if (flashWhite) {
-        ctx.filter = "brightness(2.4) contrast(1.2)";
-      }
       ctx.drawImage(
         img,
         sx,
         sy,
         meta.frameW,
         meta.frameH,
-        -meta.frameW * 0.5,
-        -meta.anchorY,
-        meta.frameW,
-        meta.frameH
+        dx,
+        dy,
+        dw,
+        dh
       );
+      if (flashWhite) {
+        ctx.globalCompositeOperation = "lighter";
+        ctx.globalAlpha = alpha * 0.65;
+        ctx.drawImage(
+          img,
+          sx,
+          sy,
+          meta.frameW,
+          meta.frameH,
+          dx,
+          dy,
+          dw,
+          dh
+        );
+      }
       ctx.restore();
     },
 
@@ -250,6 +267,9 @@
     }
 
     spawnVfx(vfxName, x, y, facing = 1, scale = 1.0, fps = 18) {
+      if (this.vfxAnims.length >= 32) {
+        this.vfxAnims.shift();
+      }
       this.vfxAnims.push({
         vfxName,
         x,
@@ -262,6 +282,9 @@
     }
 
     floatText(x, y, text, color = "#fef08a", size = 21) {
+      if (this.texts.length >= 28) {
+        this.texts.shift();
+      }
       this.texts.push({
         x: x + (Math.random() * 20 - 10),
         y,
@@ -275,6 +298,9 @@
     }
 
     update(dt) {
+      if (this.particles.length > 160) {
+        this.particles.splice(0, this.particles.length - 160);
+      }
       for (let i = this.particles.length - 1; i >= 0; i--) {
         const p = this.particles[i];
         p.life -= dt;
