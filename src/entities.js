@@ -102,13 +102,13 @@
         this.wakeTimer = 0;
         if (this.element === "earth" && this.bounceGround) {
           const gy = game.world.getGroundY(this.x);
-          game.particles.spawnVfx("earth_impact", this.x - this.facing * 18, gy - 28, this.facing, 0.48, 18);
-        } else if (this.element === "water" && this.vfx === "water_whip_proj") {
-          game.particles.spawnVfx("water_impact", this.x - this.facing * 24, this.y, this.facing, 0.42, 20);
-        } else if (this.element === "fire" && this.vfx === "fire_arc") {
-          game.particles.spawnVfx("fire_impact", this.x - this.facing * 26, this.y, this.facing, 0.46, 20);
-        } else if (this.element === "air" && this.vfx === "air_tornado") {
-          game.particles.spawnVfx("air_impact", this.x - this.facing * 20, this.y + 18, this.facing, 0.52, 18);
+          game.particles.spawnVfx("earth_dust_impact", this.x - this.facing * 18, gy - 28, this.facing, 0.5, 18);
+        } else if (this.element === "water" && (this.vfx === "water_whip" || this.vfx === "water_wave")) {
+          game.particles.spawnVfx("water_splash_impact", this.x - this.facing * 24, this.y, this.facing, 0.44, 20);
+        } else if (this.element === "fire" && (this.vfx === "fire_stream" || this.vfx === "fire_whip")) {
+          game.particles.spawnVfx("fire_explosion_impact", this.x - this.facing * 26, this.y, this.facing, 0.46, 20);
+        } else if (this.element === "air" && (this.vfx === "air_tornado_col" || this.vfx === "air_blast")) {
+          game.particles.spawnVfx("air_gust_impact", this.x - this.facing * 20, this.y + 12, this.facing, 0.52, 18);
         }
       }
 
@@ -141,14 +141,14 @@
       const ix = target ? target.x : this.x;
       const iy = target ? target.y - 54 : this.y;
       const impactVfxMap = {
-        air: "air_impact",
-        water: "water_impact",
-        earth: "earth_impact",
-        fire: "fire_impact",
-        avatar: "air_impact",
+        air: "air_gust_impact",
+        water: "water_splash_impact",
+        earth: "earth_dust_impact",
+        fire: "fire_explosion_impact",
+        avatar: "air_gust_impact",
       };
       const impName = impactVfxMap[this.element] || "hit_burst";
-      game.particles.spawnVfx(impName, ix, iy, this.facing, 0.88, 18);
+      game.particles.spawnVfx(impName, ix, iy, this.facing, 0.92, 18);
 
       const colMap = {
         air: "#bae6fd",
@@ -747,14 +747,14 @@
         game.projectiles.push(
           new BendingProjectile({
             x: this.x + this.facing * 58,
-            y: this.y - 58,
+            y: this.y - 62,
             vx: this.facing * 265,
             waveAmp: 10,
             waveFreq: 9,
             syncToLife: true,
             facing: this.facing,
-            vfx: "air_tornado",
-            scale: 1.32,
+            vfx: "air_tornado_col",
+            scale: 1.38,
             radius: 56,
             damage: Math.round(14 * dmgMul),
             pierce: 99,
@@ -765,8 +765,24 @@
             liftY: -220,
           })
         );
+        game.projectiles.push(
+          new BendingProjectile({
+            x: this.x + this.facing * 48,
+            y: this.y - 58,
+            vx: this.facing * 520,
+            syncToLife: true,
+            facing: this.facing,
+            vfx: "air_blast",
+            scale: 1.05,
+            radius: 38,
+            damage: Math.round(16 * dmgMul),
+            pierce: 3,
+            life: 0.8,
+            element: "air",
+          })
+        );
       } else if (elemIdx === 1) {
-        // THỦY THUẬT: Roi Nước Uốn Lượn & Băng Tiễn Cực Nam (Sinuous Water Whip + Angled Ice Spears)
+        // THỦY THUẬT: Roi Nước Uốn Lượn + Sóng Thần & Băng Tiễn Cực Nam
         this.anim = "cast_water";
         window.GameAudio.sfx("water_whip");
         game.particles.floatText(this.x, this.y - 108, "Thủy Long & Mưa Băng!", "#38bdf8", 20);
@@ -774,13 +790,13 @@
           new BendingProjectile({
             x: this.x + this.facing * 56,
             y: this.y - 56,
-            vx: this.facing * 450,
+            vx: this.facing * 460,
             waveAmp: 18,
             waveFreq: 13,
             syncToLife: true,
             facing: this.facing,
-            vfx: "water_whip_proj",
-            scale: 1.28,
+            vfx: "water_whip",
+            scale: 1.32,
             radius: 48,
             damage: Math.round(24 * dmgMul),
             pierce: 4,
@@ -789,7 +805,7 @@
             chill: true,
           })
         );
-        [-95, 0, 95].forEach((vyVal) => {
+        [-90, 0, 90].forEach((vyVal) => {
           game.projectiles.push(
             new BendingProjectile({
               x: this.x + this.facing * 48,
@@ -798,8 +814,8 @@
               vy: vyVal,
               syncToLife: true,
               facing: this.facing,
-              vfx: "ice_shards",
-              scale: 0.95,
+              vfx: "ice_spears",
+              scale: 1.0,
               radius: 28,
               damage: Math.round(12 * dmgMul),
               pierce: 2,
@@ -810,7 +826,7 @@
           );
         });
       } else if (elemIdx === 2) {
-        // THỔ THUẬT: Sóng Trụ Đá Trồi Mặt Đất 3 Nhịp + Tảng Đá Lăn!
+        // THỔ THUẬT: Sóng 3 Trụ Đá Trồi Mặt Đất + Tảng Đá Lăn!
         this.anim = "cast_earth";
         window.GameAudio.sfx("earth_slam");
         game.camera.shake(10, 0.24);
@@ -824,8 +840,8 @@
           const px = slamX + this.facing * stepX;
           const firePillar = () => {
             const gy = game.world.getGroundY(px);
-            game.particles.spawnVfx("crystal_spikes", px, gy - 54, this.facing, 1.18 + idx * 0.12, 10);
-            game.particles.spawnVfx("earth_impact", px, gy - 26, this.facing, 0.72, 16);
+            game.particles.spawnVfx(idx === 2 ? "earth_wall" : "earth_pillar", px, gy - 58, this.facing, 1.2 + idx * 0.12, 10);
+            game.particles.spawnVfx("earth_dust_impact", px, gy - 26, this.facing, 0.72, 16);
           };
           if (idx === 0 || !game.scheduleSpawn) firePillar();
           else game.scheduleSpawn(idx * 0.085, firePillar);
@@ -846,10 +862,10 @@
             vy: -180,
             gravity: 880,
             bounceGround: true,
-            spinSpeed: this.facing * 10,
+            spinSpeed: this.facing * 9,
             facing: this.facing,
-            vfx: "earth_boulder",
-            scale: 1.05,
+            vfx: "earth_stone",
+            scale: 1.08,
             radius: 42,
             damage: Math.round(30 * dmgMul),
             pierce: 3,
@@ -859,7 +875,7 @@
           })
         );
       } else if (elemIdx === 3) {
-        // HỎA THUẬT: Luồng Hỏa Long Gia Tốc (Accelerating Fire Whip & Flame Jet + Burn DoT!)
+        // HỎA THUẬT: Luồng Lửa Hỏa Long Gia Tốc + Vòng Cung Lửa Đồng Nhất!
         this.anim = "cast_fire_tornado";
         window.GameAudio.sfx("fire_blast");
         game.particles.burst(this.x + this.facing * 42, this.y - 56, "#fb923c", 12, 220, 4.5, -50);
@@ -868,16 +884,34 @@
           new BendingProjectile({
             x: this.x + this.facing * 54,
             y: this.y - 56,
-            vx: this.facing * 420,
+            vx: this.facing * 450,
             accelX: this.facing * 360,
             syncToLife: true,
             facing: this.facing,
-            vfx: "fire_arc",
-            scale: 1.32,
+            vfx: "fire_stream",
+            scale: 1.35,
             radius: 50,
             damage: Math.round(32 * dmgMul),
             pierce: 5,
             life: 0.95,
+            element: "fire",
+            additiveGlow: true,
+            burn: true,
+          })
+        );
+        game.projectiles.push(
+          new BendingProjectile({
+            x: this.x + this.facing * 46,
+            y: this.y - 56,
+            vx: this.facing * 560,
+            syncToLife: true,
+            facing: this.facing,
+            vfx: "fire_kick_arc",
+            scale: 1.15,
+            radius: 42,
+            damage: Math.round(18 * dmgMul),
+            pierce: 4,
+            life: 0.72,
             element: "fire",
             additiveGlow: true,
             burn: true,
@@ -907,19 +941,20 @@
         life: 1.05,
       });
 
-      // Massive piercing Southern Water Tribe Wave!
+      // Massive piercing Southern Water Tribe Tidal Wave!
       game.projectiles.push(
         new BendingProjectile({
           x: this.x,
-          y: this.y - 52,
+          y: this.y - 56,
           vx: this.facing * 520,
+          syncToLife: true,
           facing: this.facing,
-          vfx: "water_whip_proj",
-          scale: 1.5,
+          vfx: "water_wave",
+          scale: 1.55,
           radius: 62,
           damage: 38,
           pierce: 10,
-          life: 1.35,
+          life: 1.2,
           element: "water",
           breaksGuard: true,
           chill: true,
@@ -976,9 +1011,9 @@
         frame: 0,
         life: 1.1,
       });
-      // Erupt 3 earth crystal pillars around Toph!
+      // Erupt 3 earth stone walls around Toph!
       [-95, 0, 95].forEach((ox) => {
-        game.particles.spawnVfx("crystal_spikes", this.x + this.facing * 40 + ox, this.y - 38, this.facing, 1.05, 13);
+        game.particles.spawnVfx("earth_wall", this.x + this.facing * 40 + ox, this.y - 44, this.facing, 1.1, 12);
       });
       // Massive guard-breaking boulder launch + shockwave!
       for (const e of game.enemies) {

@@ -1955,5 +1955,53 @@ window.AVATAR_ATLAS = {
       "earth_impact": 2,
       "fire_impact": 3
     }
+  },
+  "vfx_air": {
+    "path": "assets/webp/vfx/vfx_air_sheet.webp",
+    "frameW": 160,
+    "frameH": 160,
+    "frames": 4,
+    "rows": {
+      "air_blade": 0,
+      "air_tornado_col": 1,
+      "air_blast": 2,
+      "air_gust_impact": 3
+    }
+  },
+  "vfx_water": {
+    "path": "assets/webp/vfx/vfx_water_sheet.webp",
+    "frameW": 160,
+    "frameH": 160,
+    "frames": 4,
+    "rows": {
+      "water_whip": 0,
+      "water_wave": 1,
+      "ice_spears": 2,
+      "water_splash_impact": 3
+    }
+  },
+  "vfx_earth": {
+    "path": "assets/webp/vfx/vfx_earth_sheet.webp",
+    "frameW": 160,
+    "frameH": 160,
+    "frames": 4,
+    "rows": {
+      "earth_pillar": 0,
+      "earth_stone": 1,
+      "earth_wall": 2,
+      "earth_dust_impact": 3
+    }
+  },
+  "vfx_fire": {
+    "path": "assets/webp/vfx/vfx_fire_sheet.webp",
+    "frameW": 160,
+    "frameH": 160,
+    "frames": 4,
+    "rows": {
+      "fire_stream": 0,
+      "fire_whip": 1,
+      "fire_kick_arc": 2,
+      "fire_explosion_impact": 3
+    }
   }
 };
