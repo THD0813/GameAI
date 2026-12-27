@@ -70,6 +70,25 @@ window.AVATAR_ATLAS = {
         }
       }
     },
+    "aang_avatar": {
+      "path": "assets/webp/sprites/aang_avatar_sheet.webp",
+      "frameW": 240,
+      "frameH": 240,
+      "anchorY": 222,
+      "animations": {
+        "idle": { "row": 0, "frames": 4, "fps": 8, "loop": true },
+        "avatar_state": { "row": 0, "frames": 4, "fps": 8, "loop": true },
+        "run": { "row": 1, "frames": 4, "fps": 12, "loop": true },
+        "jump_glider": { "row": 1, "frames": 4, "fps": 10, "loop": false },
+        "combo_air": { "row": 2, "frames": 4, "fps": 14, "loop": false },
+        "cast_air": { "row": 2, "frames": 4, "fps": 12, "loop": false },
+        "cast_water": { "row": 3, "frames": 4, "fps": 11, "loop": false },
+        "cast_earth": { "row": 2, "frames": 4, "fps": 11, "loop": false },
+        "cast_fire_tornado": { "row": 2, "frames": 4, "fps": 12, "loop": false },
+        "air_scooter": { "row": 3, "frames": 2, "fps": 10, "loop": true },
+        "hurt_victory": { "row": 0, "frames": 4, "fps": 8, "loop": false }
+      }
+    },
     "katara": {
       "path": "assets/webp/sprites/katara_assist_sheet.webp",
       "frameW": 240,

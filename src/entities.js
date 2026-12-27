@@ -642,22 +642,26 @@
         game.triggerHitstop(this.comboStep === 3 ? 0.055 : 0.03);
       }
 
-      // Combo Hit 3 (or Avatar State every swing!) launches an Air Slash wave!
+      // Combo Hit 3 (or Avatar State every swing!) launches an Elemental wave!
       if (this.comboStep === 3 || this.isAvatarState) {
+        const avatarComboVfx = this.comboStep === 1 ? "air_slash" : this.comboStep === 2 ? "water_whip" : "fire_stream";
+        const avatarComboElem = this.comboStep === 1 ? "air" : this.comboStep === 2 ? "water" : "fire";
         game.projectiles.push(
           new BendingProjectile({
             x: this.x + this.facing * 48,
             y: this.y - 54,
-            vx: this.facing * 560,
+            vx: this.facing * (this.isAvatarState ? 620 : 560),
             facing: this.facing,
-            vfx: "air_slash",
-            scale: this.isAvatarState ? 1.05 : 0.86,
-            radius: 38,
-            damage: this.isAvatarState ? 28 : 20,
-            pierce: 3,
+            vfx: this.isAvatarState ? avatarComboVfx : "air_slash",
+            scale: this.isAvatarState ? 1.12 : 0.86,
+            radius: this.isAvatarState ? 46 : 38,
+            damage: this.isAvatarState ? 30 : 20,
+            pierce: this.isAvatarState ? 5 : 3,
             life: 0.95,
-            element: "air",
+            element: this.isAvatarState ? avatarComboElem : "air",
             breaksGuard: this.isAvatarState,
+            chill: this.isAvatarState && this.comboStep === 2,
+            burn: this.isAvatarState && this.comboStep === 3,
           })
         );
       }
@@ -683,53 +687,155 @@
       const dmgMul = this.isAvatarState ? 1.4 : 1.0;
 
       if (elemIdx === 0) {
-        // PHONG THUẬT: Lốc Xoáy Cực Nam (Multi-hit Juggling Cyclone!)
+        // PHONG THUẬT: Mặt đất = Lốc Xoáy; Trên không / Avatar State = Xung Kích Khí Cầu + Lốc Xoáy!
         this.anim = "cast_fire_tornado";
         window.GameAudio.sfx("air_tornado");
-        game.particles.floatText(this.x, this.y - 108, "Lốc Xoáy Phong Thuật!", "#7dd3fc", 20);
-        game.projectiles.push(
-          new BendingProjectile({
-            x: this.x + this.facing * 64,
-            y: this.y - 60,
-            vx: this.facing * 560,
-            accelX: this.facing * 260,
-            syncToLife: true,
-            facing: this.facing,
-            vfx: "air_tornado_col",
-            scale: 1.32,
-            radius: 56,
-            damage: Math.round(20 * dmgMul),
-            pierce: 99,
-            multiHitInterval: 0.16,
-            life: 0.92,
-            element: "air",
-            breaksGuard: true,
-            liftY: -220,
-          })
-        );
+        if (!this.onGround && !this.isAvatarState) {
+          game.particles.floatText(this.x, this.y - 108, "Bão Khí Xung Kích!", "#bae6fd", 20);
+          game.particles.spawnVfx("air_rings", this.x + this.facing * 32, this.y - 52, this.facing, 1.15, 18);
+          game.projectiles.push(
+            new BendingProjectile({
+              x: this.x + this.facing * 54,
+              y: this.y - 54,
+              vx: this.facing * 720,
+              vy: 90,
+              syncToLife: true,
+              facing: this.facing,
+              vfx: "air_gust",
+              scale: 1.38,
+              radius: 58,
+              damage: Math.round(28 * dmgMul),
+              pierce: 8,
+              life: 0.72,
+              element: "air",
+              breaksGuard: true,
+              liftY: -260,
+            })
+          );
+        } else {
+          game.particles.floatText(
+            this.x,
+            this.y - 108,
+            this.isAvatarState ? "Cuồng Phong Thế Thần!" : "Lốc Xoáy Phong Thuật!",
+            "#7dd3fc",
+            20
+          );
+          game.projectiles.push(
+            new BendingProjectile({
+              x: this.x + this.facing * 64,
+              y: this.y - 60,
+              vx: this.facing * 560,
+              accelX: this.facing * 260,
+              syncToLife: true,
+              facing: this.facing,
+              vfx: "air_tornado_col",
+              scale: this.isAvatarState ? 1.5 : 1.32,
+              radius: 58,
+              damage: Math.round(22 * dmgMul),
+              pierce: 99,
+              multiHitInterval: 0.16,
+              life: 0.92,
+              element: "air",
+              breaksGuard: true,
+              liftY: -220,
+            })
+          );
+          if (this.isAvatarState) {
+            game.projectiles.push(
+              new BendingProjectile({
+                x: this.x + this.facing * 42,
+                y: this.y - 56,
+                vx: this.facing * 760,
+                syncToLife: true,
+                facing: this.facing,
+                vfx: "air_gust",
+                scale: 1.3,
+                radius: 52,
+                damage: 26,
+                pierce: 8,
+                life: 0.65,
+                element: "air",
+                breaksGuard: true,
+              })
+            );
+          }
+        }
       } else if (elemIdx === 1) {
-        // THỦY THUẬT: Roi Nước Vút Nhanh (Fast Snappy Water Whip, thuần Thủy Thuật)
+        // THỦY THUẬT: Mặt đất = Thủy Long Roi; Trên không = Mưa Băng Tiễn; Avatar State = Sóng Thần Bắc Cực!
         this.anim = "cast_water";
         window.GameAudio.sfx("water_whip");
-        game.particles.floatText(this.x, this.y - 108, "Thủy Long Roi!", "#38bdf8", 20);
-        game.projectiles.push(
-          new BendingProjectile({
-            x: this.x + this.facing * 62,
-            y: this.y - 58,
-            vx: this.facing * 680,
-            accelX: this.facing * 240,
-            syncToLife: true,
-            facing: this.facing,
-            vfx: this.isAvatarState ? "water_wave" : "water_whip",
-            scale: this.isAvatarState ? 1.42 : 1.34,
-            radius: 52,
-            damage: Math.round(30 * dmgMul),
-            pierce: 5,
-            life: 0.72,
-            element: "water",
-            chill: true,
-          })
-        );
+        if (!this.onGround && !this.isAvatarState) {
+          game.particles.floatText(this.x, this.y - 108, "Mưa Băng Tiễn!", "#7dd3fc", 20);
+          [-90, 0, 90].forEach((vyOffset) => {
+            game.projectiles.push(
+              new BendingProjectile({
+                x: this.x + this.facing * 48,
+                y: this.y - 56,
+                vx: this.facing * 690,
+                vy: vyOffset,
+                syncToLife: true,
+                facing: this.facing,
+                vfx: "water_ice_shards",
+                scale: 1.05,
+                radius: 36,
+                damage: Math.round(18 * dmgMul),
+                pierce: 3,
+                life: 0.72,
+                element: "water",
+                chill: true,
+              })
+            );
+          });
+        } else {
+          game.particles.floatText(
+            this.x,
+            this.y - 108,
+            this.isAvatarState ? "Sóng Thần Bắc Cực!" : "Thủy Long Roi!",
+            "#38bdf8",
+            20
+          );
+          game.projectiles.push(
+            new BendingProjectile({
+              x: this.x + this.facing * 62,
+              y: this.y - 58,
+              vx: this.facing * 680,
+              accelX: this.facing * 240,
+              syncToLife: true,
+              facing: this.facing,
+              vfx: this.isAvatarState ? "water_wave" : "water_whip",
+              scale: this.isAvatarState ? 1.48 : 1.34,
+              radius: 54,
+              damage: Math.round(30 * dmgMul),
+              pierce: 6,
+              life: 0.75,
+              element: "water",
+              chill: true,
+              breaksGuard: this.isAvatarState,
+            })
+          );
+          if (this.isAvatarState) {
+            [-70, 70].forEach((vyOffset) => {
+              game.projectiles.push(
+                new BendingProjectile({
+                  x: this.x + this.facing * 46,
+                  y: this.y - 56,
+                  vx: this.facing * 720,
+                  vy: vyOffset,
+                  syncToLife: true,
+                  facing: this.facing,
+                  vfx: "water_ice_shards",
+                  scale: 1.15,
+                  radius: 38,
+                  damage: 22,
+                  pierce: 4,
+                  life: 0.7,
+                  element: "water",
+                  chill: true,
+                })
+              );
+            });
+          }
+        }
       } else if (elemIdx === 2) {
         // THỔ THUẬT: Tính vị trí địch đứng để dựng sóng trụ đất kết thúc đúng tại chân địch, trụ trước tự tan!
         this.anim = "cast_earth";
@@ -739,7 +845,35 @@
         const startX = this.x + this.facing * 72;
         if (this.onGround) {
           // Chiêu 1 (Mặt đất): Sóng Trụ Địa Chấn tìm mục tiêu gần nhất phía trước
-          game.particles.floatText(this.x, this.y - 108, "Sóng Trụ Địa Chấn!", "#fde047", 21);
+          game.particles.floatText(
+            this.x,
+            this.y - 108,
+            this.isAvatarState ? "Địa Chấn Ngũ Nhạc!" : "Sóng Trụ Địa Chấn!",
+            "#fde047",
+            21
+          );
+          if (this.isAvatarState) {
+            game.projectiles.push(
+              new BendingProjectile({
+                x: startX,
+                y: this.y - 60,
+                vx: this.facing * 540,
+                vy: -120,
+                gravity: 820,
+                bounceGround: true,
+                syncToLife: true,
+                facing: this.facing,
+                vfx: "earth_stone",
+                scale: 1.18,
+                radius: 48,
+                damage: 36,
+                pierce: 4,
+                life: 1.25,
+                element: "earth",
+                breaksGuard: true,
+              })
+            );
+          }
           let targetEnemy = null;
           let bestDist = 480;
           for (const e of game.enemies) {
@@ -810,29 +944,60 @@
           );
         }
       } else if (elemIdx === 3) {
-        // HỎA THUẬT: Luồng Lửa Hỏa Long Gia Tốc sắc nét!
+        // HỎA THUẬT: Mặt đất = Hỏa Long Liệt Trảm; Trên không = Hỏa Phượng Cuồng Phong; Avatar State = Rồng Lửa Cầu Vồng!
         this.anim = "cast_fire_tornado";
         window.GameAudio.sfx("fire_blast");
         game.particles.burst(this.x + this.facing * 42, this.y - 56, "#fb923c", 10, 210, 4.2, -50);
-        game.particles.floatText(this.x, this.y - 108, "Hỏa Long Liệt Trảm!", "#fb923c", 20);
-        game.projectiles.push(
-          new BendingProjectile({
-            x: this.x + this.facing * 54,
-            y: this.y - 56,
-            vx: this.facing * 460,
-            accelX: this.facing * 360,
-            syncToLife: true,
-            facing: this.facing,
-            vfx: "fire_stream",
-            scale: 1.28,
-            radius: 50,
-            damage: Math.round(34 * dmgMul),
-            pierce: 5,
-            life: 0.95,
-            element: "fire",
-            burn: true,
-          })
-        );
+        if (!this.onGround && !this.isAvatarState) {
+          game.particles.floatText(this.x, this.y - 108, "Hỏa Phượng Cuồng Phong!", "#fb923c", 20);
+          game.projectiles.push(
+            new BendingProjectile({
+              x: this.x + this.facing * 56,
+              y: this.y - 54,
+              vx: this.facing * 520,
+              vy: 80,
+              syncToLife: true,
+              facing: this.facing,
+              vfx: "fire_tornado_vfx",
+              scale: 1.26,
+              radius: 52,
+              damage: Math.round(24 * dmgMul),
+              pierce: 99,
+              multiHitInterval: 0.16,
+              life: 0.88,
+              element: "fire",
+              burn: true,
+              breaksGuard: true,
+            })
+          );
+        } else {
+          game.particles.floatText(
+            this.x,
+            this.y - 108,
+            this.isAvatarState ? "Rồng Lửa Cầu Vồng!" : "Hỏa Long Liệt Trảm!",
+            "#fb923c",
+            20
+          );
+          game.projectiles.push(
+            new BendingProjectile({
+              x: this.x + this.facing * 54,
+              y: this.y - 56,
+              vx: this.facing * 460,
+              accelX: this.facing * 360,
+              syncToLife: true,
+              facing: this.facing,
+              vfx: this.isAvatarState ? "rainbow_dragon_fire" : "fire_stream",
+              scale: this.isAvatarState ? 1.42 : 1.28,
+              radius: 52,
+              damage: Math.round(34 * dmgMul),
+              pierce: this.isAvatarState ? 8 : 5,
+              life: 0.95,
+              element: "fire",
+              burn: true,
+              breaksGuard: this.isAvatarState,
+            })
+          );
+        }
       }
       return true;
     }
@@ -1042,10 +1207,11 @@
     }
 
     draw(ctx) {
+      const spriteKey = this.isAvatarState ? "aang_avatar" : "aang";
       for (const ai of this.afterimages) {
         window.AssetStore.drawSprite(
           ctx,
-          "aang",
+          spriteKey,
           ai.anim,
           ai.frame,
           ai.x,
@@ -1089,7 +1255,7 @@
       const blinkAlpha = this.invulnTimer > 0 && Math.floor(this.invulnTimer * 20) % 2 === 0 ? 0.58 : 1.0;
       window.AssetStore.drawSprite(
         ctx,
-        "aang",
+        spriteKey,
         this.anim,
         this.animFrame,
         this.x,
