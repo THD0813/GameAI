@@ -64,6 +64,7 @@
       });
       paths.add(this.atlas.vfx.path);
       if (this.atlas.vfx_extra) paths.add(this.atlas.vfx_extra.path);
+      if (this.atlas.vfx_impacts) paths.add(this.atlas.vfx_impacts.path);
       ["platforms", "platforms_extra", "props", "tiles"].forEach((k) => {
         if (this.atlas.backgrounds[k]) paths.add(this.atlas.backgrounds[k]);
       });
@@ -190,6 +191,8 @@
       let vfxMeta = this.atlas.vfx;
       if (this.atlas.vfx_extra && this.atlas.vfx_extra.rows && vfxName in this.atlas.vfx_extra.rows) {
         vfxMeta = this.atlas.vfx_extra;
+      } else if (this.atlas.vfx_impacts && this.atlas.vfx_impacts.rows && vfxName in this.atlas.vfx_impacts.rows) {
+        vfxMeta = this.atlas.vfx_impacts;
       }
       const img = this.images[vfxMeta.path];
       if (!img) return;

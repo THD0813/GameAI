@@ -39,6 +39,7 @@
       this.enemies = [];
       this.projectiles = [];
       this.companions = [];
+      this.delayedSpawns = [];
       this.activeBoss = null;
 
       this.dialogueQueue = [];
@@ -159,6 +160,7 @@
       this.enemies = [];
       this.projectiles = [];
       this.companions = [];
+      this.delayedSpawns = [];
       this.activeBoss = null;
       this.victoryDelayTimer = 0;
       this.slowmoTimer = 0;
@@ -216,6 +218,11 @@
 
     triggerHitstop(sec) {
       this.hitstopTimer = Math.max(this.hitstopTimer, sec);
+    }
+
+    scheduleSpawn(delaySec, fn) {
+      if (!this.delayedSpawns) this.delayedSpawns = [];
+      this.delayedSpawns.push({ t: delaySec, fn });
     }
 
     startDialogue(lines, onComplete = null) {
@@ -389,6 +396,17 @@
 
       this.world.update(dt, this);
       this.player.update(dt, this.input, this);
+
+      if (this.delayedSpawns && this.delayedSpawns.length > 0) {
+        for (let i = this.delayedSpawns.length - 1; i >= 0; i--) {
+          this.delayedSpawns[i].t -= dt;
+          if (this.delayedSpawns[i].t <= 0) {
+            const cb = this.delayedSpawns[i].fn;
+            this.delayedSpawns.splice(i, 1);
+            cb && cb();
+          }
+        }
+      }
 
       for (let i = this.companions.length - 1; i >= 0; i--) {
         const c = this.companions[i];

@@ -41,11 +41,14 @@
           maxLife: 0,
           additiveGlow: false,
           trailColor: null,
+          trailHistory: null,
+          wakeTimer: 0,
           dead: false,
         },
         opts
       );
       if (!this.maxLife) this.maxLife = this.life;
+      this.trailHistory = [];
     }
 
     update(dt, game) {
@@ -87,9 +90,29 @@
         this.y += Math.sin(this.wavePhase) * this.waveAmp * dt * 8;
       }
 
-      // Elemental particle trail (throttled on low quality)
+      // Record flowing ribbon tail points
+      this.trailHistory.unshift({ x: this.x, y: this.y });
+      if (this.trailHistory.length > 8) this.trailHistory.pop();
+
+      // Secondary wake VFX & elemental particles (so bending never looks like a static sliding sprite)
       const q = (game && game.quality) || "medium";
-      const trailChance = q === "low" ? 0.14 : q === "high" ? 0.55 : 0.32;
+      this.wakeTimer += dt;
+      const wakeInterval = q === "low" ? 0.24 : 0.14;
+      if (game && game.particles && this.wakeTimer >= wakeInterval && this.vfx !== "sokka_boomerang") {
+        this.wakeTimer = 0;
+        if (this.element === "earth" && this.bounceGround) {
+          const gy = game.world.getGroundY(this.x);
+          game.particles.spawnVfx("earth_impact", this.x - this.facing * 18, gy - 28, this.facing, 0.48, 18);
+        } else if (this.element === "water" && this.vfx === "water_whip_proj") {
+          game.particles.spawnVfx("water_impact", this.x - this.facing * 24, this.y, this.facing, 0.42, 20);
+        } else if (this.element === "fire" && this.vfx === "fire_arc") {
+          game.particles.spawnVfx("fire_impact", this.x - this.facing * 26, this.y, this.facing, 0.46, 20);
+        } else if (this.element === "air" && this.vfx === "air_tornado") {
+          game.particles.spawnVfx("air_impact", this.x - this.facing * 20, this.y + 18, this.facing, 0.52, 18);
+        }
+      }
+
+      const trailChance = q === "low" ? 0.15 : q === "high" ? 0.55 : 0.34;
       if (game && game.particles && Math.random() < trailChance) {
         const colMap = {
           air: "#bae6fd",
@@ -107,7 +130,8 @@
         if (this.y + 22 >= gy) {
           this.y = gy - 22;
           this.vy = -Math.abs(this.vy) * 0.62;
-          game.particles.burst(this.x, gy, "#a16207", 5, 110, 3.5);
+          game.particles.spawnVfx("earth_impact", this.x, gy - 24, this.facing, 0.65, 18);
+          game.particles.burst(this.x, gy, "#a16207", 6, 130, 3.8);
         }
       }
     }
@@ -116,6 +140,16 @@
       if (!game || !game.particles) return;
       const ix = target ? target.x : this.x;
       const iy = target ? target.y - 54 : this.y;
+      const impactVfxMap = {
+        air: "air_impact",
+        water: "water_impact",
+        earth: "earth_impact",
+        fire: "fire_impact",
+        avatar: "air_impact",
+      };
+      const impName = impactVfxMap[this.element] || "hit_burst";
+      game.particles.spawnVfx(impName, ix, iy, this.facing, 0.88, 18);
+
       const colMap = {
         air: "#bae6fd",
         water: "#38bdf8",
@@ -124,7 +158,7 @@
         avatar: "#67e8f9",
       };
       const col = this.vfx === "lightning_bolt" || this.vfx === "azula_blue_bolt" ? "#67e8f9" : colMap[this.element] || "#fef08a";
-      game.particles.burst(ix, iy, col, 7, 175, 3.6, -30);
+      game.particles.burst(ix, iy, col, 8, 195, 3.8, -35);
     }
 
     canHit(target, nowSec) {
@@ -169,21 +203,51 @@
         return;
       }
 
-      // Compute directional angle for angled projectiles (ice shards, lightning, bolts)
+      // Draw flowing tapered elemental ribbon behind moving projectile!
+      if (this.trailHistory && this.trailHistory.length >= 2) {
+        const ribbonCol =
+          this.vfx === "lightning_bolt" || this.vfx === "azula_blue_bolt" || this.vfx === "azula_blue_arc"
+            ? "rgba(103, 232, 249, 0.55)"
+            : this.element === "water"
+            ? "rgba(56, 189, 248, 0.48)"
+            : this.element === "fire"
+            ? "rgba(251, 146, 60, 0.52)"
+            : this.element === "earth"
+            ? "rgba(161, 98, 7, 0.42)"
+            : "rgba(224, 242, 254, 0.45)";
+        ctx.save();
+        ctx.lineCap = "round";
+        for (let i = 0; i < this.trailHistory.length - 1; i++) {
+          const p0 = this.trailHistory[i];
+          const p1 = this.trailHistory[i + 1];
+          const ratio = 1 - i / this.trailHistory.length;
+          ctx.strokeStyle = ribbonCol;
+          ctx.globalAlpha = ratio * 0.65;
+          ctx.lineWidth = Math.max(2, 18 * ratio * this.scale);
+          ctx.beginPath();
+          ctx.moveTo(p0.x, p0.y);
+          ctx.lineTo(p1.x, p1.y);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      // Compute directional angle + organic squash/pulse so bending never looks static
       let drawRot = this.rot;
       if (!this.spinSpeed && Math.abs(this.vy) > 15 && Math.abs(this.vx) > 20) {
         const ang = Math.atan2(this.vy, Math.abs(this.vx));
         drawRot = this.facing >= 0 ? ang : -ang;
       }
+      const pulseScale = this.scale * (1 + Math.sin(this.frame * 1.9) * 0.08);
 
       // Additive elemental aura for fire, lightning, and Avatar energy!
       if (this.additiveGlow || this.element === "fire" || this.element === "avatar" || this.vfx === "lightning_bolt" || this.vfx === "azula_blue_bolt" || this.vfx === "azula_blue_arc") {
         ctx.save();
         ctx.globalCompositeOperation = "lighter";
-        window.AssetStore.drawVfx(ctx, this.vfx, this.frame, this.x, this.y, this.facing, this.scale * 1.12, drawRot, 0.32);
+        window.AssetStore.drawVfx(ctx, this.vfx, this.frame, this.x, this.y, this.facing, pulseScale * 1.12, drawRot, 0.34);
         ctx.restore();
       }
-      window.AssetStore.drawVfx(ctx, this.vfx, this.frame, this.x, this.y, this.facing, this.scale, drawRot, 1.0);
+      window.AssetStore.drawVfx(ctx, this.vfx, this.frame, this.x, this.y, this.facing, pulseScale, drawRot, 1.0);
     }
   }
 
@@ -755,11 +819,16 @@
         game.particles.burst(slamX, this.y, "#a16207", 18, 250, 5.5);
         game.world.hitPropsAt(slamX, this.y - 40, 85, game);
 
-        // 3 sequential erupting earth pillars along the ground!
+        // 3 sequential staggered erupting earth pillars along the ground (0ms -> 85ms -> 170ms)!
         [0, 92, 184].forEach((stepX, idx) => {
           const px = slamX + this.facing * stepX;
-          const gy = game.world.getGroundY(px);
-          game.particles.spawnVfx("crystal_spikes", px, gy - 54, this.facing, 1.2 + idx * 0.1, 10 - idx);
+          const firePillar = () => {
+            const gy = game.world.getGroundY(px);
+            game.particles.spawnVfx("crystal_spikes", px, gy - 54, this.facing, 1.18 + idx * 0.12, 10);
+            game.particles.spawnVfx("earth_impact", px, gy - 26, this.facing, 0.72, 16);
+          };
+          if (idx === 0 || !game.scheduleSpawn) firePillar();
+          else game.scheduleSpawn(idx * 0.085, firePillar);
         });
         for (const e of game.enemies) {
           if (!e.dead && Math.abs(e.x - (slamX + this.facing * 75)) < 165 && Math.abs(e.y - this.y) < 95) {

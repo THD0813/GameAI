@@ -1942,5 +1942,17 @@
       "energybending_orb": 2,
       "crystal_spikes": 3
     }
+  },
+  "vfx_impacts": {
+    "path": "assets/vfx/vfx_impacts_sheet.png",
+    "frameW": 160,
+    "frameH": 160,
+    "frames": 4,
+    "rows": {
+      "air_impact": 0,
+      "water_impact": 1,
+      "earth_impact": 2,
+      "fire_impact": 3
+    }
   }
 }

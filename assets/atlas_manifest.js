@@ -1943,5 +1943,17 @@ window.AVATAR_ATLAS = {
     "koh": "assets/webp/portraits/koh_portrait.webp",
     "warden": "assets/webp/portraits/warden_portrait.webp",
     "ran_shaw": "assets/webp/portraits/ran_shaw_portrait.webp"
+  },
+  "vfx_impacts": {
+    "path": "assets/webp/vfx/vfx_impacts_sheet.webp",
+    "frameW": 160,
+    "frameH": 160,
+    "frames": 4,
+    "rows": {
+      "air_impact": 0,
+      "water_impact": 1,
+      "earth_impact": 2,
+      "fire_impact": 3
+    }
   }
 };
