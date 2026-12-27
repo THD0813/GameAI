@@ -1128,71 +1128,67 @@
         ctx.restore();
       }
 
-      // Layer 2: Far mountain silhouette (0.28x parallax, muted for atmospheric depth)
-      const farImg = assets.get(bgs.bg_layer_far);
+      // Layer 2: Lineless far mountain silhouette (0.22x parallax, ZERO black outlines, pure atmospheric depth)
+      const farImg = assets.get(bgs.bg_far_lineless) || assets.get(bgs.bg_layer_far);
       if (farImg) {
         const fw = farImg.naturalWidth;
         const fh = Math.round(farImg.naturalHeight / 4);
-        const tileW = 1100;
-        const rawScroll = camX * 0.28;
+        const tileW = 1120;
+        const rawScroll = camX * 0.22;
         const firstIdx = Math.floor(rawScroll / tileW);
         const offset = rawScroll - firstIdx * tileW;
         ctx.save();
-        ctx.globalAlpha = isDarkStage ? 0.48 : 0.58;
+        ctx.globalAlpha = isDarkStage ? 0.68 : 0.82;
         for (let idx = firstIdx, x = -offset; x < 1280; idx++, x += tileW) {
           ctx.save();
           if (idx % 2 !== 0) {
             ctx.translate(x + tileW, 0);
             ctx.scale(-1, 1);
-            ctx.drawImage(farImg, 0, skyRow * fh + 4, fw, fh - 8, 0, 235, tileW + 1, 290);
+            ctx.drawImage(farImg, 0, skyRow * fh + 4, fw, fh - 8, 0, 272, tileW + 1, 308);
           } else {
-            ctx.drawImage(farImg, 0, skyRow * fh + 4, fw, fh - 8, x, 235, tileW + 1, 290);
+            ctx.drawImage(farImg, 0, skyRow * fh + 4, fw, fh - 8, x, 272, tileW + 1, 308);
           }
           ctx.restore();
         }
         ctx.restore();
       }
 
-      // Layer 3: Single clean Midground Biome Layer (choose midfar OR mid per stage — NEVER pile both!)
-      const useMidFar = (meta.id % 2 === 1);
-      const midImg = assets.get(useMidFar ? bgs.bg_layer_midfar : bgs.bg_layer_mid) || assets.get(bgs.bg_layer_mid);
-      if (midImg) {
-        const mw = midImg.naturalWidth;
-        const mh = Math.round(midImg.naturalHeight / 4);
-        const tileW = 1160;
+      // Layer 3: Sparse Modular Midground Props (0.52x parallax, wide breathing room — 60% negative space!)
+      const modImg = assets.get(bgs.bg_mid_modular_props);
+      if (modImg) {
+        const cell = Math.round(modImg.naturalWidth / 4);
+        const spacing = 460;
         const rawScroll = camX * 0.52;
-        const firstIdx = Math.floor(rawScroll / tileW);
-        const offset = rawScroll - firstIdx * tileW;
+        const firstIdx = Math.floor((rawScroll - 260) / spacing);
+        const lastIdx = Math.ceil((rawScroll + 1540) / spacing);
         ctx.save();
-        ctx.globalAlpha = isDarkStage ? 0.68 : 0.78;
-        for (let idx = firstIdx, x = -offset; x < 1280; idx++, x += tileW) {
-          ctx.save();
-          if (idx % 2 !== 0) {
-            ctx.translate(x + tileW, 0);
-            ctx.scale(-1, 1);
-            ctx.drawImage(midImg, 0, skyRow * mh + 4, mw, mh - 8, 0, 328, tileW + 1, 292);
-          } else {
-            ctx.drawImage(midImg, 0, skyRow * mh + 4, mw, mh - 8, x, 328, tileW + 1, 292);
-          }
-          ctx.restore();
+        ctx.globalAlpha = isDarkStage ? 0.72 : 0.82;
+        for (let idx = firstIdx; idx <= lastIdx; idx++) {
+          // Leave occasional open vista gaps for breathing room
+          if (((idx * 7 + (meta.id || 0)) % 5 + 5) % 5 === 0) continue;
+          const propCol = (((idx * 3 + (meta.id || 0)) % 4) + 4) % 4;
+          const sx = idx * spacing - rawScroll + (((idx * 53) % 70) - 35);
+          const drawSize = propCol === 2 ? 185 : 210;
+          const baseY = 594;
+          ctx.drawImage(modImg, propCol * cell, skyRow * cell, cell, cell, sx - drawSize * 0.5, baseY - drawSize, drawSize, drawSize);
         }
         ctx.restore();
       }
 
       // Atmospheric depth haze separating background layers from crisp foreground gameplay!
-      const haze = ctx.createLinearGradient(0, 260, 0, 620);
+      const haze = ctx.createLinearGradient(0, 270, 0, 620);
       if (skyRow === 0) {
         haze.addColorStop(0, "rgba(18, 42, 72, 0.0)");
-        haze.addColorStop(1, "rgba(14, 34, 58, 0.34)");
+        haze.addColorStop(1, "rgba(14, 34, 58, 0.30)");
       } else if (skyRow === 2) {
         haze.addColorStop(0, "rgba(28, 12, 16, 0.0)");
-        haze.addColorStop(1, "rgba(24, 10, 14, 0.42)");
+        haze.addColorStop(1, "rgba(24, 10, 14, 0.38)");
       } else {
         haze.addColorStop(0, "rgba(18, 28, 36, 0.0)");
-        haze.addColorStop(1, "rgba(18, 28, 36, 0.28)");
+        haze.addColorStop(1, "rgba(18, 28, 36, 0.24)");
       }
       ctx.fillStyle = haze;
-      ctx.fillRect(0, 260, 1280, 460);
+      ctx.fillRect(0, 270, 1280, 450);
 
       this._lastSkyRow = skyRow;
       this._lastIsDark = isDarkStage;
@@ -1201,25 +1197,27 @@
     drawForegroundParallax(ctx, camera) {
       const assets = window.AssetStore;
       const bgs = assets.atlas.backgrounds;
-      const fgImg = assets.get(bgs.bg_layer_foreground);
+      const fgImg = assets.get(bgs.bg_fg_accents);
       if (!fgImg) return;
       const skyRow = this._lastSkyRow ?? 0;
-      const fgw = fgImg.naturalWidth;
-      const fgh = Math.round(fgImg.naturalHeight / 4);
-      const tileW = 1280;
-      const rawScroll = camera.x * 1.18;
-      const firstIdx = Math.floor(rawScroll / tileW);
-      const offset = rawScroll - firstIdx * tileW;
+      const cell = Math.round(fgImg.naturalWidth / 4);
+      const spacing = 940;
+      const rawScroll = camera.x * 1.22;
+      const firstIdx = Math.floor((rawScroll - 240) / spacing);
+      const lastIdx = Math.ceil((rawScroll + 1520) / spacing);
       ctx.save();
-      ctx.globalAlpha = 0.72;
-      for (let idx = firstIdx, x = -offset; x < 1280; idx++, x += tileW) {
+      ctx.globalAlpha = 0.82;
+      for (let idx = firstIdx; idx <= lastIdx; idx++) {
+        const sx = idx * spacing - rawScroll;
+        const drawW = 210;
+        const drawH = 148;
         ctx.save();
         if (idx % 2 !== 0) {
-          ctx.translate(x + tileW, 0);
+          ctx.translate(sx + drawW * 0.5, 0);
           ctx.scale(-1, 1);
-          ctx.drawImage(fgImg, 0, skyRow * fgh + 4, fgw, fgh - 6, 0, 626, tileW + 1, 102);
+          ctx.drawImage(fgImg, skyRow * cell, 0, cell, cell, -drawW * 0.5, 608, drawW, drawH);
         } else {
-          ctx.drawImage(fgImg, 0, skyRow * fgh + 4, fgw, fgh - 6, x, 626, tileW + 1, 102);
+          ctx.drawImage(fgImg, skyRow * cell, 0, cell, cell, sx - drawW * 0.5, 608, drawW, drawH);
         }
         ctx.restore();
       }

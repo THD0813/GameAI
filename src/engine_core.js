@@ -49,7 +49,7 @@
               if (onProgress) onProgress(done, total);
               resolve();
             };
-            const rawUrl = uris[relPath] || (relPath + "?v=20261227s");
+            const rawUrl = uris[relPath] || (relPath + "?v=20261227t");
             img.src = rawUrl;
           })
       );
@@ -69,7 +69,7 @@
       ["vfx_air", "vfx_water", "vfx_earth", "vfx_fire", "vfx_avatar_ring"].forEach((vk) => {
         if (this.atlas[vk]) paths.add(this.atlas[vk].path);
       });
-      ["platforms", "platforms_extra", "props", "tiles", "terrain_ground", "terrain_interactive", "terrain_bridges", "bg_layer_far", "bg_layer_midfar", "bg_layer_mid", "bg_layer_foreground", "bg_layer_clouds"].forEach((k) => {
+      ["platforms", "platforms_extra", "props", "tiles", "terrain_ground", "terrain_interactive", "terrain_bridges", "bg_layer_far", "bg_layer_midfar", "bg_layer_mid", "bg_layer_foreground", "bg_layer_clouds", "bg_far_lineless", "bg_mid_modular_props", "bg_fg_accents"].forEach((k) => {
         if (this.atlas.backgrounds[k]) paths.add(this.atlas.backgrounds[k]);
       });
       Object.values(this.atlas.ui).forEach((p) => paths.add(p));
