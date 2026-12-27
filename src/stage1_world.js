@@ -792,10 +792,11 @@
       this.props.push({ x: shrineX + 76, y: this.getGroundY(shrineX + 76), hp: 1, drop: "heal", broken: false });
 
       this.shrines = [{ x: shrineX, y: shrineY, activated: false }];
+      const signX = 230;
       this.signs = [
         {
-          x: 520,
-          y: this.getGroundY(520) - 185,
+          x: signX,
+          y: this.getGroundY(signX) - 140,
           title: `MÀN ${meta.code}: ${meta.title.toUpperCase()}`,
           desc: "[A/D] Chạy • [Space] Nhảy/Lướt • [3/F] Thổ Thuật dựng trụ & phá đá • Khe gió bay cao",
         },
@@ -1046,10 +1047,7 @@
       const assets = window.AssetStore;
       const bgs = assets.atlas.backgrounds;
       const camX = camera.x;
-      const maxCamX = Math.max(1, this.width - 1280);
-      const t = Math.max(0, Math.min(1, camX / maxCamX));
       const meta = this.meta || STAGES_META[0];
-      // Match parallax biome layers to the stage's ACTUAL groundStyle (not bookId)
       const styleToLayerRow = {
         snow: 0, ice: 0,
         jade: 1, crystal: 1, desert: 1,
@@ -1063,122 +1061,139 @@
         meta.groundStyle === "crystal" ||
         ["s1_3_fortress", "s4_north_pole", "s2_2_rumble", "s2_4_catacombs", "s3_1_black_sun", "s3_2_boiling_rock", "s3_4_wulong", "s3_hama", "s1_koh_cave"].includes(meta.bgKey);
 
-      // Layer 0: Stage sky/horizon vista (slow 0.08x drift)
-      const drawHorizonBg = (img, progress, alpha = 1.0) => {
-        if (!img || alpha <= 0.001) return;
-        const scale = 1.1;
-        const drawW = 1280 * scale;
-        const drawH = 720 * scale;
-        const dx = -progress * (drawW - 1280) * 0.45;
-        const dy = -(drawH - 720) * 0.36;
-        ctx.save();
-        ctx.globalAlpha = alpha;
-        ctx.drawImage(img, dx, dy, drawW, drawH);
-        ctx.restore();
-      };
-
-      if (meta.bgEndKey && meta.bgEndKey !== meta.bgKey) {
-        const startImg = assets.get(bgs[meta.bgKey]) || assets.get(bgs.vista);
-        const endImg = assets.get(bgs[meta.bgEndKey]) || startImg;
-        const fade = Math.max(0, Math.min(1, (camX - 3200) / 1100));
-        if (fade < 1) drawHorizonBg(startImg, t, 1.0);
-        if (fade > 0) drawHorizonBg(endImg, t, fade);
-      } else {
-        const img = assets.get(bgs[meta.bgKey]) || assets.get(bgs.vista);
-        drawHorizonBg(img, t, 1.0);
+      // Layer 0: Clean atmospheric sky gradient (no competing busy buildings behind parallax!)
+      const skyKey = `${skyRow}_${isDarkStage ? 1 : 0}`;
+      if (this._skyGradKey !== skyKey) {
+        this._skyGradKey = skyKey;
+        const g = ctx.createLinearGradient(0, 0, 0, 620);
+        if (skyRow === 0) {
+          // Arctic Water Tribe sky (deep starry twilight / aurora)
+          g.addColorStop(0, isDarkStage ? "#071426" : "#0f2744");
+          g.addColorStop(0.5, isDarkStage ? "#133152" : "#255780");
+          g.addColorStop(1, isDarkStage ? "#1e4b6e" : "#74b3d4");
+        } else if (skyRow === 1) {
+          // Earth Kingdom warm golden-jade horizon
+          g.addColorStop(0, isDarkStage ? "#0b1a18" : "#2c4c4a");
+          g.addColorStop(0.52, isDarkStage ? "#16332c" : "#6c8c68");
+          g.addColorStop(1, isDarkStage ? "#224a3e" : "#d8be85");
+        } else if (skyRow === 2) {
+          // Fire Nation stormy / volcanic twilight
+          g.addColorStop(0, "#120a14");
+          g.addColorStop(0.5, "#3b171c");
+          g.addColorStop(1, "#8a3220");
+        } else {
+          // Air Temple crisp golden dawn sky
+          g.addColorStop(0, "#1f4f82");
+          g.addColorStop(0.48, "#6fa3c7");
+          g.addColorStop(1, "#f4d7a4");
+        }
+        this._skyGrad = g;
       }
+      ctx.fillStyle = this._skyGrad;
+      ctx.fillRect(0, 0, 1280, 720);
 
-      // Layer 1: Drifting painted clouds (0.16x parallax, subtle on night/storm stages)
+      // Subtle celestial accent (Moon for Water/Night, Warm Sun for Air/Earth)
+      ctx.save();
+      const celX = 960 - (camX * 0.03) % 260;
+      const celY = 118;
+      const celGrad = ctx.createRadialGradient(celX, celY, 10, celX, celY, 130);
+      if (skyRow === 0 || isDarkStage) {
+        celGrad.addColorStop(0, "rgba(224, 242, 254, 0.85)");
+        celGrad.addColorStop(0.3, "rgba(125, 211, 252, 0.28)");
+        celGrad.addColorStop(1, "rgba(125, 211, 252, 0)");
+      } else {
+        celGrad.addColorStop(0, "rgba(254, 249, 195, 0.85)");
+        celGrad.addColorStop(0.35, "rgba(253, 224, 71, 0.25)");
+        celGrad.addColorStop(1, "rgba(253, 224, 71, 0)");
+      }
+      ctx.fillStyle = celGrad;
+      ctx.beginPath();
+      ctx.arc(celX, celY, 130, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      // Layer 1: Soft drifting clouds (0.14x parallax)
       const cloudsImg = assets.get(bgs.bg_layer_clouds);
       if (cloudsImg) {
         const ccw = Math.round(cloudsImg.naturalWidth / 4);
         const cch = cloudsImg.naturalHeight;
-        const drift = (camX * 0.16) % 1680;
+        const drift = (camX * 0.14) % 1800;
         ctx.save();
-        ctx.globalAlpha = isDarkStage ? 0.24 : 0.68;
+        ctx.globalAlpha = isDarkStage ? 0.22 : 0.56;
         for (let i = 0; i < 4; i++) {
-          const cx = ((i * 420 - drift) % 1680 + 1680) % 1680 - 240;
-          const cy = 22 + (i % 2) * 34;
-          ctx.drawImage(cloudsImg, i * ccw, 0, ccw, cch, cx, cy, 240, 140);
+          const cx = ((i * 450 - drift) % 1800 + 1800) % 1800 - 240;
+          const cy = 24 + (i % 2) * 42;
+          ctx.drawImage(cloudsImg, i * ccw, 0, ccw, cch, cx, cy, 240, 136);
         }
         ctx.restore();
       }
 
-      // Layer 2: Far mountain ridges with transparent sky (0.36x parallax, mirrored seamless tiling)
+      // Layer 2: Far mountain silhouette (0.28x parallax, muted for atmospheric depth)
       const farImg = assets.get(bgs.bg_layer_far);
       if (farImg) {
         const fw = farImg.naturalWidth;
         const fh = Math.round(farImg.naturalHeight / 4);
-        const tileW = 1024;
-        const rawScroll = camX * 0.36;
+        const tileW = 1100;
+        const rawScroll = camX * 0.28;
         const firstIdx = Math.floor(rawScroll / tileW);
         const offset = rawScroll - firstIdx * tileW;
         ctx.save();
-        ctx.globalAlpha = isDarkStage ? 0.72 : 0.88;
+        ctx.globalAlpha = isDarkStage ? 0.48 : 0.58;
         for (let idx = firstIdx, x = -offset; x < 1280; idx++, x += tileW) {
           ctx.save();
           if (idx % 2 !== 0) {
             ctx.translate(x + tileW, 0);
             ctx.scale(-1, 1);
-            ctx.drawImage(farImg, 0, skyRow * fh + 4, fw, fh - 8, 0, 265, tileW + 1, 295);
+            ctx.drawImage(farImg, 0, skyRow * fh + 4, fw, fh - 8, 0, 235, tileW + 1, 290);
           } else {
-            ctx.drawImage(farImg, 0, skyRow * fh + 4, fw, fh - 8, x, 265, tileW + 1, 295);
+            ctx.drawImage(farImg, 0, skyRow * fh + 4, fw, fh - 8, x, 235, tileW + 1, 290);
           }
           ctx.restore();
         }
         ctx.restore();
       }
 
-      // Layer 2.5: Mid-Far landmarks (ice city, aqueducts, fleet, cliff bridges — 0.50x parallax)
-      const midFarImg = assets.get(bgs.bg_layer_midfar);
-      if (midFarImg) {
-        const mfw = midFarImg.naturalWidth;
-        const mfh = Math.round(midFarImg.naturalHeight / 4);
-        const tileW = 1080;
-        const rawScroll = camX * 0.50;
-        const firstIdx = Math.floor(rawScroll / tileW);
-        const offset = rawScroll - firstIdx * tileW;
-        ctx.save();
-        ctx.globalAlpha = isDarkStage ? 0.78 : 0.92;
-        for (let idx = firstIdx, x = -offset; x < 1280; idx++, x += tileW) {
-          ctx.save();
-          if (idx % 2 !== 0) {
-            ctx.translate(x + tileW, 0);
-            ctx.scale(-1, 1);
-            ctx.drawImage(midFarImg, 0, skyRow * mfh + 4, mfw, mfh - 8, 0, 306, tileW + 1, 290);
-          } else {
-            ctx.drawImage(midFarImg, 0, skyRow * mfh + 4, mfw, mfh - 8, x, 306, tileW + 1, 290);
-          }
-          ctx.restore();
-        }
-        ctx.restore();
-      }
-
-      // Layer 3: Midground biome structures & banners with transparent sky (0.64x parallax, mirrored seamless tiling)
-      const midImg = assets.get(bgs.bg_layer_mid);
+      // Layer 3: Single clean Midground Biome Layer (choose midfar OR mid per stage — NEVER pile both!)
+      const useMidFar = (meta.id % 2 === 1);
+      const midImg = assets.get(useMidFar ? bgs.bg_layer_midfar : bgs.bg_layer_mid) || assets.get(bgs.bg_layer_mid);
       if (midImg) {
         const mw = midImg.naturalWidth;
         const mh = Math.round(midImg.naturalHeight / 4);
-        const tileW = 1120;
-        const rawScroll = camX * 0.64;
+        const tileW = 1160;
+        const rawScroll = camX * 0.52;
         const firstIdx = Math.floor(rawScroll / tileW);
         const offset = rawScroll - firstIdx * tileW;
         ctx.save();
-        ctx.globalAlpha = isDarkStage ? 0.84 : 0.96;
+        ctx.globalAlpha = isDarkStage ? 0.68 : 0.78;
         for (let idx = firstIdx, x = -offset; x < 1280; idx++, x += tileW) {
           ctx.save();
           if (idx % 2 !== 0) {
             ctx.translate(x + tileW, 0);
             ctx.scale(-1, 1);
-            ctx.drawImage(midImg, 0, skyRow * mh + 4, mw, mh - 8, 0, 354, tileW + 1, 286);
+            ctx.drawImage(midImg, 0, skyRow * mh + 4, mw, mh - 8, 0, 328, tileW + 1, 292);
           } else {
-            ctx.drawImage(midImg, 0, skyRow * mh + 4, mw, mh - 8, x, 354, tileW + 1, 286);
+            ctx.drawImage(midImg, 0, skyRow * mh + 4, mw, mh - 8, x, 328, tileW + 1, 292);
           }
           ctx.restore();
         }
         ctx.restore();
       }
-      // Layer 5 helper: Foreground framing silhouettes moving faster than camera (1.22x parallax)
+
+      // Atmospheric depth haze separating background layers from crisp foreground gameplay!
+      const haze = ctx.createLinearGradient(0, 260, 0, 620);
+      if (skyRow === 0) {
+        haze.addColorStop(0, "rgba(18, 42, 72, 0.0)");
+        haze.addColorStop(1, "rgba(14, 34, 58, 0.34)");
+      } else if (skyRow === 2) {
+        haze.addColorStop(0, "rgba(28, 12, 16, 0.0)");
+        haze.addColorStop(1, "rgba(24, 10, 14, 0.42)");
+      } else {
+        haze.addColorStop(0, "rgba(18, 28, 36, 0.0)");
+        haze.addColorStop(1, "rgba(18, 28, 36, 0.28)");
+      }
+      ctx.fillStyle = haze;
+      ctx.fillRect(0, 260, 1280, 460);
+
       this._lastSkyRow = skyRow;
       this._lastIsDark = isDarkStage;
     }
@@ -1192,19 +1207,19 @@
       const fgw = fgImg.naturalWidth;
       const fgh = Math.round(fgImg.naturalHeight / 4);
       const tileW = 1280;
-      const rawScroll = camera.x * 1.22;
+      const rawScroll = camera.x * 1.18;
       const firstIdx = Math.floor(rawScroll / tileW);
       const offset = rawScroll - firstIdx * tileW;
       ctx.save();
-      ctx.globalAlpha = 0.88;
+      ctx.globalAlpha = 0.72;
       for (let idx = firstIdx, x = -offset; x < 1280; idx++, x += tileW) {
         ctx.save();
         if (idx % 2 !== 0) {
           ctx.translate(x + tileW, 0);
           ctx.scale(-1, 1);
-          ctx.drawImage(fgImg, 0, skyRow * fgh + 4, fgw, fgh - 6, 0, 565, tileW + 1, 165);
+          ctx.drawImage(fgImg, 0, skyRow * fgh + 4, fgw, fgh - 6, 0, 626, tileW + 1, 102);
         } else {
-          ctx.drawImage(fgImg, 0, skyRow * fgh + 4, fgw, fgh - 6, x, 565, tileW + 1, 165);
+          ctx.drawImage(fgImg, 0, skyRow * fgh + 4, fgw, fgh - 6, x, 626, tileW + 1, 102);
         }
         ctx.restore();
       }
@@ -1222,61 +1237,107 @@
         this._groundGrad.addColorStop(0, "rgba(10, 18, 34, 0.28)");
         this._groundGrad.addColorStop(1, "rgba(6, 10, 22, 0.72)");
       }
+      // Group contiguous non-gap segments into unified landmasses (ZERO vertical seam cuts!)
       const groundImg = assets.get(assets.atlas.backgrounds.terrain_ground);
-      const styleToGroundCol = { snow: 0, ice: 0, jade: 1, ship: 2, boiling: 2, stone: 3, desert: 3, air_west: 3, crystal: 1 };
+      const styleToGroundRow = { snow: 0, ice: 0, jade: 1, ship: 2, boiling: 2, stone: 3, desert: 3, air_west: 3, crystal: 1 };
+      const capStyles = {
+        0: { top: "#e0f2fe", rim: "#38bdf8", body: "#1e3a5f", ink: "#0c1b2e" },
+        1: { top: "#65a30d", rim: "#a3e635", body: "#3f382d", ink: "#1a1813" },
+        2: { top: "#52525b", rim: "#f59e0b", body: "#27272a", ink: "#09090b" },
+        3: { top: "#e7d3a8", rim: "#f5e6c4", body: "#7c6548", ink: "#291f14" },
+      };
+
+      const landmasses = [];
+      let curLand = null;
       for (const seg of this.segments) {
-        if (seg.endX < viewLeft || seg.startX > viewRight) continue;
-        const x0 = Math.max(seg.startX, viewLeft);
-        const x1 = Math.min(seg.endX, viewRight);
-        const w = x1 - x0;
         if (seg.gap) {
-          // Chasm hazard mist / water / lava glow
-          const chasmCol =
-            seg.style === "ship" || seg.style === "boiling" ? "rgba(234, 88, 12, 0.38)" :
-            seg.style === "ice" || seg.style === "snow" ? "rgba(14, 165, 233, 0.36)" :
-            "rgba(15, 23, 42, 0.55)";
-          ctx.fillStyle = chasmCol;
-          ctx.fillRect(x0, 646, w, 74);
+          curLand = null;
+          if (seg.endX >= viewLeft && seg.startX <= viewRight) {
+            const x0 = Math.max(seg.startX, viewLeft);
+            const x1 = Math.min(seg.endX, viewRight);
+            const chasmCol =
+              seg.style === "ship" || seg.style === "boiling" ? "rgba(234, 88, 12, 0.42)" :
+              seg.style === "ice" || seg.style === "snow" ? "rgba(14, 165, 233, 0.36)" :
+              "rgba(15, 23, 42, 0.55)";
+            ctx.fillStyle = chasmCol;
+            ctx.fillRect(x0, 646, x1 - x0, 74);
+          }
           continue;
         }
-        const y0 = seg.y;
-        const y1 = seg.yEnd != null ? seg.yEnd : seg.y;
-        const segLen = Math.max(1, seg.endX - seg.startX);
+        if (!curLand) {
+          curLand = { style: seg.style, segs: [seg], startX: seg.startX, endX: seg.endX };
+          landmasses.push(curLand);
+        } else {
+          curLand.segs.push(seg);
+          curLand.endX = seg.endX;
+        }
+      }
+
+      for (const land of landmasses) {
+        if (land.endX < viewLeft || land.startX > viewRight) continue;
+        const gRow = styleToGroundRow[land.style] ?? 0;
+        const pal = capStyles[gRow] || capStyles[0];
+
+        ctx.save();
+        // Build continuous landmass polygon from startX -> all segment contours -> bottom
+        ctx.beginPath();
+        const firstSeg = land.segs[0];
+        ctx.moveTo(firstSeg.startX, 740);
+        ctx.lineTo(firstSeg.startX, firstSeg.y);
+        for (const s of land.segs) {
+          const y0 = s.y;
+          const y1 = s.yEnd != null ? s.yEnd : s.y;
+          ctx.lineTo(s.startX, y0);
+          ctx.lineTo(s.endX, y1);
+        }
+        ctx.lineTo(land.endX, 740);
+        ctx.closePath();
+
+        // Fill solid interior + clip textured wall cleanly inside the polygon
+        ctx.fillStyle = pal.body;
+        ctx.fill();
+        ctx.clip();
+
         if (groundImg) {
           const gw = groundImg.naturalWidth;
           const gh = Math.round(groundImg.naturalHeight / 4);
-          const gRow = styleToGroundCol[seg.style] ?? 0;
-          ctx.save();
-          // Strict segment horizontal clip prevents ANY overlap between adjacent segments
-          ctx.beginPath();
-          ctx.rect(seg.startX, Math.min(y0, y1) - 12, segLen, 720 - Math.min(y0, y1) + 20);
-          ctx.clip();
-          if (y0 !== y1) {
-            // Smooth continuous diagonal ramp via vertical shear (ZERO stair-step chops!)
-            const slope = (y1 - y0) / segLen;
-            ctx.transform(1, slope, 0, 1, seg.startX, y0);
-            const tileW = 256;
-            const drawH = 720 - Math.min(y0, y1) + 90;
-            for (let lx = 0; lx < segLen; lx += tileW) {
-              const srcX = ((seg.startX + lx) % gw + gw) % gw;
-              const chunk = Math.min(tileW, gw - srcX, segLen - lx);
-              if (chunk <= 0) break;
-              ctx.drawImage(groundImg, srcX, gRow * gh + 4, chunk, gh - 4, lx, -6, chunk + 1, drawH);
-            }
-          } else {
-            const tileW = 512;
-            const drawH = 720 - y0 + 12;
-            for (let sx = Math.floor(x0 / tileW) * tileW; sx < x1; sx += tileW) {
-              const srcX = ((sx % gw) + gw) % gw;
-              const chunk = Math.min(tileW, gw - srcX);
-              ctx.drawImage(groundImg, srcX, gRow * gh + 4, chunk, gh - 4, sx, y0 - 6, chunk + 1, drawH);
-            }
+          const minTop = Math.min(...land.segs.map((s) => Math.min(s.y, s.yEnd != null ? s.yEnd : s.y)));
+          const xStart = Math.max(land.startX, Math.floor(viewLeft / 512) * 512);
+          const xEnd = Math.min(land.endX, viewRight + 512);
+          // Use the lower rocky/masonry texture body (skipping top 46px cap) so slopes never show flat seams
+          for (let sx = xStart; sx < xEnd; sx += 512) {
+            const srcX = ((sx % gw) + gw) % gw;
+            const chunk = Math.min(512, gw - srcX);
+            ctx.drawImage(groundImg, srcX, gRow * gh + 48, chunk, gh - 52, sx, minTop + 12, chunk + 1, 740 - minTop);
           }
-          ctx.restore();
-        } else {
-          ctx.fillStyle = this._groundGrad;
-          ctx.fillRect(x0, y0 + 4, w, 720 - y0);
         }
+        ctx.restore();
+
+        // Stroke clean, continuous walkable top crust following the exact contour!
+        ctx.save();
+        ctx.lineJoin = "round";
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(firstSeg.startX, firstSeg.y);
+        for (const s of land.segs) {
+          const y0 = s.y;
+          const y1 = s.yEnd != null ? s.yEnd : s.y;
+          ctx.lineTo(s.startX, y0);
+          ctx.lineTo(s.endX, y1);
+        }
+        // Dark ink outer edge
+        ctx.strokeStyle = pal.ink;
+        ctx.lineWidth = 18;
+        ctx.stroke();
+        // Thick biome crust (snow / grass / steel / sandstone)
+        ctx.strokeStyle = pal.top;
+        ctx.lineWidth = 12;
+        ctx.stroke();
+        // Crisp top highlight rim
+        ctx.strokeStyle = pal.rim;
+        ctx.lineWidth = 3;
+        ctx.stroke();
+        ctx.restore();
       }
 
       // Bridges spanning chasms
