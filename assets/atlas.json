@@ -951,10 +951,28 @@
       "frameH": 240,
       "anchorY": 222,
       "animations": {
-        "fan_dance": {
+        "idle": {
           "row": 0,
           "frames": 4,
-          "fps": 10,
+          "fps": 8,
+          "loop": true
+        },
+        "run": {
+          "row": 1,
+          "frames": 4,
+          "fps": 11,
+          "loop": true
+        },
+        "attack": {
+          "row": 2,
+          "frames": 4,
+          "fps": 12,
+          "loop": false
+        },
+        "victory": {
+          "row": 3,
+          "frames": 4,
+          "fps": 8,
           "loop": false
         }
       }
