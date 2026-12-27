@@ -29,6 +29,12 @@
           chill: false,
           burn: false,
           liftY: 0,
+          spinSpeed: 0,
+          rot: 0,
+          boomerangReturn: false,
+          returnTimer: 0,
+          additiveGlow: false,
+          trailColor: null,
           dead: false,
         },
         opts
@@ -42,9 +48,40 @@
         return;
       }
       this.frame += this.fps * dt;
+      if (this.spinSpeed) {
+        this.rot += this.spinSpeed * dt;
+      }
+      if (this.boomerangReturn) {
+        this.returnTimer += dt;
+        if (this.returnTimer > 0.36 && game.player) {
+          const dx = game.player.x - this.x;
+          const dy = game.player.y - 54 - this.y;
+          const ang = Math.atan2(dy, dx);
+          this.vx += Math.cos(ang) * 1850 * dt;
+          this.vy += Math.sin(ang) * 1450 * dt;
+          if (Math.hypot(dx, dy) < 38 && this.returnTimer > 0.55) {
+            this.dead = true;
+          }
+        }
+      }
       this.vy += this.gravity * dt;
       this.x += this.vx * dt;
       this.y += this.vy * dt;
+
+      // Elemental particle trail (throttled on low quality)
+      const q = (game && game.quality) || "medium";
+      const trailChance = q === "low" ? 0.14 : q === "high" ? 0.55 : 0.32;
+      if (game && game.particles && Math.random() < trailChance) {
+        const colMap = {
+          air: "#bae6fd",
+          water: "#38bdf8",
+          earth: "#ca8a04",
+          fire: "#fb923c",
+          avatar: "#67e8f9",
+        };
+        const tCol = this.trailColor || (this.vfx === "lightning_bolt" || this.vfx === "azula_blue_bolt" || this.vfx === "azula_blue_arc" ? "#67e8f9" : colMap[this.element] || "#fef08a");
+        game.particles.burst(this.x, this.y, tCol, 1, 55, 2.8, this.element === "fire" ? -60 : 20);
+      }
 
       if (this.bounceGround) {
         const gy = game.world.getGroundY(this.x);
@@ -54,6 +91,21 @@
           game.particles.burst(this.x, gy, "#a16207", 5, 110, 3.5);
         }
       }
+    }
+
+    onImpact(game, target = null) {
+      if (!game || !game.particles) return;
+      const ix = target ? target.x : this.x;
+      const iy = target ? target.y - 54 : this.y;
+      const colMap = {
+        air: "#bae6fd",
+        water: "#38bdf8",
+        earth: "#fde047",
+        fire: "#fb923c",
+        avatar: "#67e8f9",
+      };
+      const col = this.vfx === "lightning_bolt" || this.vfx === "azula_blue_bolt" ? "#67e8f9" : colMap[this.element] || "#fef08a";
+      game.particles.burst(ix, iy, col, 7, 175, 3.6, -30);
     }
 
     canHit(target, nowSec) {
@@ -76,7 +128,43 @@
     }
 
     draw(ctx) {
-      window.AssetStore.drawVfx(ctx, this.vfx, this.frame, this.x, this.y, this.facing, this.scale);
+      if (this.vfx === "sokka_boomerang") {
+        ctx.save();
+        ctx.translate(Math.round(this.x), Math.round(this.y));
+        ctx.rotate(this.rot);
+        ctx.strokeStyle = "#38bdf8";
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.arc(0, 0, 22, 0.2, Math.PI * 1.15);
+        ctx.stroke();
+        ctx.fillStyle = "#e2e8f0";
+        ctx.strokeStyle = "#0f172a";
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(-18, -14);
+        ctx.quadraticCurveTo(10, -16, 18, 12);
+        ctx.quadraticCurveTo(3, -3, -18, -14);
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+        return;
+      }
+
+      // Compute directional angle for angled projectiles (ice shards, lightning, bolts)
+      let drawRot = this.rot;
+      if (!this.spinSpeed && Math.abs(this.vy) > 15 && Math.abs(this.vx) > 20) {
+        const ang = Math.atan2(this.vy, Math.abs(this.vx));
+        drawRot = this.facing >= 0 ? ang : -ang;
+      }
+
+      // Additive elemental aura for fire, lightning, and Avatar energy!
+      if (this.additiveGlow || this.element === "fire" || this.element === "avatar" || this.vfx === "lightning_bolt" || this.vfx === "azula_blue_bolt" || this.vfx === "azula_blue_arc") {
+        ctx.save();
+        ctx.globalCompositeOperation = "lighter";
+        window.AssetStore.drawVfx(ctx, this.vfx, this.frame, this.x, this.y, this.facing, this.scale * 1.12, drawRot, 0.32);
+        ctx.restore();
+      }
+      window.AssetStore.drawVfx(ctx, this.vfx, this.frame, this.x, this.y, this.facing, this.scale, drawRot, 1.0);
     }
   }
 
@@ -641,7 +729,8 @@
         game.particles.burst(slamX, this.y, "#a16207", 18, 250, 5.5);
         game.world.hitPropsAt(slamX, this.y - 40, 85, game);
 
-        // Immediate AOE Tectonic Pillar shockwave (breaks shields!)
+        // Immediate AOE Tectonic Pillar shockwave (erupts crystal/stone spikes + breaks shields!)
+        game.particles.spawnVfx("crystal_spikes", slamX, this.y - 36, this.facing, 1.15, 14);
         for (const e of game.enemies) {
           if (!e.dead && Math.abs(e.x - slamX) < 92 && Math.abs(e.y - this.y) < 90) {
             e.takeDamage(Math.round(36 * dmgMul), this.facing * 260, -340, "earth", true, game);
@@ -649,7 +738,7 @@
             this.gainAvatarEnergy(8);
           }
         }
-        // Rolling/Bouncing Boulder projectile
+        // Rolling/Bouncing spinning Boulder projectile
         game.projectiles.push(
           new BendingProjectile({
             x: slamX,
@@ -658,6 +747,7 @@
             vy: -180,
             gravity: 880,
             bounceGround: true,
+            spinSpeed: this.facing * 10,
             facing: this.facing,
             vfx: "earth_boulder",
             scale: 1.05,
@@ -673,6 +763,7 @@
         // HỎA THUẬT: Hỏa Long Liệt Trảm (High-damage Piercing Flame Arc + Burn DoT!)
         this.anim = "cast_fire_tornado";
         window.GameAudio.sfx("fire_blast");
+        game.particles.burst(this.x + this.facing * 42, this.y - 56, "#fb923c", 12, 220, 4.5, -50);
         game.particles.floatText(this.x, this.y - 108, "Hỏa Long Liệt Trảm!", "#fb923c", 20);
         game.projectiles.push(
           new BendingProjectile({
@@ -681,12 +772,13 @@
             vx: this.facing * 540,
             facing: this.facing,
             vfx: "fire_arc",
-            scale: 1.2,
+            scale: 1.25,
             radius: 48,
             damage: Math.round(32 * dmgMul),
             pierce: 5,
             life: 1.05,
             element: "fire",
+            additiveGlow: true,
             burn: true,
           })
         );
@@ -747,20 +839,24 @@
         frame: 0,
         life: 0.95,
       });
-      // Fast piercing Boomerang arc wave
+      // Spinning Water Tribe Steel Boomerang that curves back!
       game.projectiles.push(
         new BendingProjectile({
           x: this.x + this.facing * 24,
           y: this.y - 58,
-          vx: this.facing * 640,
+          vx: this.facing * 680,
           facing: this.facing,
-          vfx: "air_slash",
+          vfx: "sokka_boomerang",
+          spinSpeed: 18,
+          boomerangReturn: true,
           scale: 1.15,
           radius: 42,
           damage: 34,
-          pierce: 6,
-          life: 1.05,
+          pierce: 8,
+          multiHitInterval: 0.35,
+          life: 1.4,
           element: "air",
+          trailColor: "#bae6fd",
         })
       );
     }
@@ -779,6 +875,10 @@
         frame: 0,
         life: 1.1,
       });
+      // Erupt 3 earth crystal pillars around Toph!
+      [-95, 0, 95].forEach((ox) => {
+        game.particles.spawnVfx("crystal_spikes", this.x + this.facing * 40 + ox, this.y - 38, this.facing, 1.05, 13);
+      });
       // Massive guard-breaking boulder launch + shockwave!
       for (const e of game.enemies) {
         if (!e.dead && Math.abs(e.x - this.x) < 250) {
@@ -794,6 +894,7 @@
           vy: -160,
           gravity: 860,
           bounceGround: true,
+          spinSpeed: this.facing * 11,
           facing: this.facing,
           vfx: "earth_boulder",
           scale: 1.32,
@@ -913,14 +1014,25 @@
       ctx.ellipse(this.x, this.y - 2, 34, 9, 0, 0, Math.PI * 2);
       ctx.fill();
       if (this.isAvatarState) {
-        // Glowing cyan Avatar State aura ring!
-        const g = ctx.createRadialGradient(this.x, this.y - 82, 12, this.x, this.y - 82, 98);
-        g.addColorStop(0, "rgba(186, 230, 253, 0.45)");
-        g.addColorStop(1, "rgba(56, 189, 248, 0)");
-        ctx.fillStyle = g;
+        // Iconic 4-Elemental Orbiting Ring (Air, Water, Earth, Fire) around Aang!
+        const tNow = performance.now() * 0.004;
+        const ringCols = ["#bae6fd", "#38bdf8", "#a3e635", "#fb923c"];
+        ctx.save();
+        ctx.strokeStyle = "rgba(103, 232, 249, 0.45)";
+        ctx.lineWidth = 2.5;
         ctx.beginPath();
-        ctx.arc(this.x, this.y - 82, 98, 0, Math.PI * 2);
-        ctx.fill();
+        ctx.ellipse(this.x, this.y - 68, 68, 22, -0.18, 0, Math.PI * 2);
+        ctx.stroke();
+        for (let i = 0; i < 4; i++) {
+          const a = tNow + (i * Math.PI) / 2;
+          const ox = this.x + Math.cos(a) * 68;
+          const oy = this.y - 68 + Math.sin(a) * 22 - Math.cos(a) * 10;
+          ctx.fillStyle = ringCols[i];
+          ctx.beginPath();
+          ctx.arc(ox, oy, 7, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
       }
       ctx.restore();
 

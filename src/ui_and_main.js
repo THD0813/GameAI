@@ -440,6 +440,7 @@
                 e.burnTick = 0.45;
               }
               const kbY = pr.liftY !== 0 ? pr.liftY : -120;
+              pr.onImpact && pr.onImpact(this, e);
               e.takeDamage(pr.damage, pr.facing * 200, kbY, pr.element, pr.breaksGuard, this);
               this.player.addCombo();
               this.player.gainAvatarEnergy(5);
@@ -450,6 +451,7 @@
           const dy = Math.abs(pr.y - (this.player.y - 54));
           if (dx <= pr.radius + 18 && dy <= pr.radius + 36) {
             pr.dead = true;
+            pr.onImpact && pr.onImpact(this, this.player);
             this.player.takeDamage(pr.damage, pr.facing * 220, -150, this);
           }
         }
