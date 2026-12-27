@@ -779,15 +779,17 @@
         ];
       }
 
-      // Place destructible crates/barrels on elevated platforms & behind rock walls
-      const platProps = this.platforms.filter((p) => !p.isBridge).slice(0, 6);
-      this.props = platProps.map((p, idx) => ({
-        x: Math.round(p.x + p.w * 0.5),
-        y: p.y,
-        hp: 1,
-        drop: idx % 2 === 0 ? "chi" : "heal",
-        broken: false,
-      }));
+      // Intentional crate placement (3 meaningful spots per stage — NEVER spamming combat platforms!)
+      const highRewardPlat = this.platforms.find((p) => !p.isBridge && p.x > 500 && p.x < 3000 && p.y <= midY - 155) || this.platforms.find((p) => !p.isBridge);
+      const firstRockWall = this.interactiveNodes.find((n) => n.type === "earth_rock_wall");
+      this.props = [];
+      if (highRewardPlat) {
+        this.props.push({ x: Math.round(highRewardPlat.x + highRewardPlat.w * 0.5), y: highRewardPlat.y, hp: 1, drop: "chi", broken: false });
+      }
+      if (firstRockWall) {
+        this.props.push({ x: firstRockWall.x + 84, y: this.getGroundY(firstRockWall.x + 84), hp: 1, drop: "heal", broken: false });
+      }
+      this.props.push({ x: shrineX + 76, y: this.getGroundY(shrineX + 76), hp: 1, drop: "heal", broken: false });
 
       this.shrines = [{ x: shrineX, y: shrineY, activated: false }];
       this.signs = [
@@ -1244,16 +1246,33 @@
           const gw = groundImg.naturalWidth;
           const gh = Math.round(groundImg.naturalHeight / 4);
           const gRow = styleToGroundCol[seg.style] ?? 0;
-          const stepW = y0 === y1 ? 256 : 48;
-          for (let sx = Math.floor(x0 / stepW) * stepW; sx < x1; sx += stepW) {
-            const drawW = Math.min(stepW + 1, x1 - sx);
-            if (drawW <= 0) continue;
-            const tSeg = Math.max(0, Math.min(1, (sx + drawW * 0.5 - seg.startX) / segLen));
-            const sy = y0 + (y1 - y0) * tSeg;
-            const srcX = ((sx % gw) + gw) % gw;
-            const srcW = Math.min(drawW, gw - srcX);
-            ctx.drawImage(groundImg, srcX, gRow * gh + 4, srcW, gh - 4, sx, sy - 6, drawW, 720 - sy + 10);
+          ctx.save();
+          // Strict segment horizontal clip prevents ANY overlap between adjacent segments
+          ctx.beginPath();
+          ctx.rect(seg.startX, Math.min(y0, y1) - 12, segLen, 720 - Math.min(y0, y1) + 20);
+          ctx.clip();
+          if (y0 !== y1) {
+            // Smooth continuous diagonal ramp via vertical shear (ZERO stair-step chops!)
+            const slope = (y1 - y0) / segLen;
+            ctx.transform(1, slope, 0, 1, seg.startX, y0);
+            const tileW = 256;
+            const drawH = 720 - Math.min(y0, y1) + 90;
+            for (let lx = 0; lx < segLen; lx += tileW) {
+              const srcX = ((seg.startX + lx) % gw + gw) % gw;
+              const chunk = Math.min(tileW, gw - srcX, segLen - lx);
+              if (chunk <= 0) break;
+              ctx.drawImage(groundImg, srcX, gRow * gh + 4, chunk, gh - 4, lx, -6, chunk + 1, drawH);
+            }
+          } else {
+            const tileW = 512;
+            const drawH = 720 - y0 + 12;
+            for (let sx = Math.floor(x0 / tileW) * tileW; sx < x1; sx += tileW) {
+              const srcX = ((sx % gw) + gw) % gw;
+              const chunk = Math.min(tileW, gw - srcX);
+              ctx.drawImage(groundImg, srcX, gRow * gh + 4, chunk, gh - 4, sx, y0 - 6, chunk + 1, drawH);
+            }
           }
+          ctx.restore();
         } else {
           ctx.fillStyle = this._groundGrad;
           ctx.fillRect(x0, y0 + 4, w, 720 - y0);
@@ -1390,7 +1409,7 @@
         if (p.broken || p.x < viewLeft || p.x > viewRight) continue;
         if (propsImg) {
           const pc = propsImg.naturalHeight;
-          ctx.drawImage(propsImg, 0 * pc, 0, pc, pc, p.x - 38, p.y - 74, 76, 76);
+          ctx.drawImage(propsImg, 0 * pc, 0, pc, pc, p.x - 28, p.y - 54, 56, 56);
         }
       }
       for (const pk of this.pickups) {
