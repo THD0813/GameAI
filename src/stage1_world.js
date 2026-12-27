@@ -481,117 +481,315 @@
       this.pickups = [];
       this.interactiveNodes = [];
       this.bridges = [];
+      this.npcs = [];
 
       const gStyle = meta.groundStyle || "snow";
       const endStyle = meta.endGroundStyle || gStyle;
       const w = this.width;
-      const splitX = Math.round(w * 0.56);
       const bossTrigger = w - 1420;
       const bossX = w - 580;
       const midY = gStyle === "snow" ? 590 : 586;
-      const ridgeY = midY - 64;
-      const variant = meta.id % 3;
-      const bridgeIdx =
-        gStyle === "ice" || gStyle === "snow" ? 0 :
-        gStyle === "ship" || gStyle === "boiling" ? 3 :
-        gStyle === "jade" || gStyle === "stone" || gStyle === "air_west" ? 2 : 1;
 
-      // Multi-elevation terrain with slopes, high ridges, chasms + bridges, and solid arenas
-      this.segments = [
-        { startX: 0, endX: 740, y: midY, yEnd: midY, style: gStyle },
-        { startX: 740, endX: 2140, y: midY, yEnd: midY, style: gStyle }, // Wave 1 solid arena
-        { startX: 2140, endX: 2420, y: midY, yEnd: ridgeY, style: gStyle }, // Sloped cliff ramp up
-        { startX: 2420, endX: 2860, y: ridgeY, yEnd: ridgeY, style: gStyle }, // High ridge plateau
-        { startX: 2860, endX: 3140, y: 820, yEnd: 820, style: gStyle, gap: true }, // Canyon / water chasm
-        { startX: 3140, endX: 3340, y: ridgeY, yEnd: midY, style: gStyle }, // Sloped ramp down
-        { startX: 3340, endX: 4720, y: midY, yEnd: midY, style: endStyle !== gStyle ? endStyle : gStyle }, // Wave 2 solid arena
-        { startX: 4720, endX: 4980, y: midY, yEnd: midY - 44, style: endStyle }, // Step up
-        { startX: 4980, endX: 5280, y: midY - 44, yEnd: midY - 44, style: endStyle }, // Shrine overlook
-        { startX: 5280, endX: w, y: midY - 6, yEnd: midY - 6, style: endStyle }, // Boss Arena
+      // 7 distinct ATLA biome terrain archetypes mapped per stage
+      const archetypeMap = {
+        0: "water_ice", 3: "water_ice", 21: "water_ice",
+        1: "air_temple", 12: "air_temple", 13: "air_temple", 14: "air_temple", 15: "air_temple", 19: "air_temple",
+        2: "fire_ship", 8: "fire_ship", 9: "fire_ship", 11: "fire_ship", 28: "fire_ship", 30: "fire_ship", 31: "fire_ship",
+        4: "earth_cliff", 5: "earth_cliff", 7: "earth_cliff", 22: "earth_cliff", 29: "earth_cliff",
+        6: "desert_dunes",
+        16: "swamp_forest", 18: "swamp_forest", 20: "swamp_forest", 23: "swamp_forest", 25: "swamp_forest",
+        10: "volcano_temple", 17: "volcano_temple", 24: "volcano_temple", 26: "volcano_temple", 27: "volcano_temple",
+      };
+      const arch = archetypeMap[meta.id] || "earth_cliff";
+      this.archetype = arch;
+
+      if (arch === "water_ice") {
+        // Broken ice floes & 2 icy water chasms with Ice Bridges + updrafts
+        this.segments = [
+          { startX: 0, endX: 700, y: midY, yEnd: midY, style: gStyle },
+          { startX: 700, endX: 2120, y: midY, yEnd: midY, style: gStyle },
+          { startX: 2120, endX: 2380, y: 820, yEnd: 820, style: gStyle, gap: true },
+          { startX: 2380, endX: 2860, y: midY - 48, yEnd: midY - 48, style: gStyle },
+          { startX: 2860, endX: 3120, y: 820, yEnd: 820, style: gStyle, gap: true },
+          { startX: 3120, endX: 3340, y: midY - 48, yEnd: midY, style: gStyle },
+          { startX: 3340, endX: 4720, y: midY, yEnd: midY, style: endStyle },
+          { startX: 4720, endX: 5260, y: midY, yEnd: midY - 36, style: endStyle },
+          { startX: 5260, endX: w, y: midY - 6, yEnd: midY - 6, style: endStyle },
+        ];
+        this.bridges = [
+          { x: 2110, y: midY - 24, w: 280, bridgeIdx: 0 },
+          { x: 2850, y: midY - 48, w: 280, bridgeIdx: 0 },
+        ];
+        this.platforms = [
+          { x: 2110, y: midY - 24, w: 280, style: gStyle, isBridge: true },
+          { x: 2850, y: midY - 48, w: 280, style: gStyle, isBridge: true },
+          { x: 480, y: midY - 122, w: 210, style: gStyle },
+          { x: 1120, y: midY - 134, w: 230, style: gStyle },
+          { x: 1680, y: midY - 150, w: 220, style: gStyle },
+          { x: 2500, y: midY - 178, w: 230, style: gStyle },
+          { x: 3620, y: midY - 128, w: 230, style: endStyle },
+          { x: 4220, y: midY - 148, w: 230, style: endStyle },
+          { x: 4920, y: midY - 164, w: 220, style: endStyle },
+          { x: bossTrigger + 160, y: midY - 144, w: 230, style: endStyle },
+          { x: bossTrigger + 760, y: midY - 144, w: 230, style: endStyle },
+        ];
+        this.interactiveNodes = [
+          { type: "air_updraft", x: 2050, y: midY },
+          { type: "earth_rock_wall", x: 2660, y: midY - 48, hp: 2, broken: false, drop: "heal" },
+          { type: "earth_node", x: 3940, y: midY, raised: false, style: endStyle },
+          { type: "earth_node", x: bossTrigger + 470, y: midY - 6, raised: false, style: endStyle },
+        ];
+      } else if (arch === "air_temple") {
+        // High temple spires separated by deep cloud chasms + 3 air updrafts + stone bridges
+        const spireY = midY - 76;
+        this.segments = [
+          { startX: 0, endX: 720, y: midY, yEnd: midY, style: gStyle },
+          { startX: 720, endX: 2140, y: midY, yEnd: midY, style: gStyle },
+          { startX: 2140, endX: 2440, y: 820, yEnd: 820, style: gStyle, gap: true },
+          { startX: 2440, endX: 2860, y: spireY, yEnd: spireY, style: gStyle },
+          { startX: 2860, endX: 3180, y: 820, yEnd: 820, style: gStyle, gap: true },
+          { startX: 3180, endX: 4720, y: midY, yEnd: midY, style: endStyle },
+          { startX: 4720, endX: 5020, y: 820, yEnd: 820, style: endStyle, gap: true },
+          { startX: 5020, endX: 5300, y: midY - 50, yEnd: midY - 50, style: endStyle },
+          { startX: 5300, endX: w, y: midY - 6, yEnd: midY - 6, style: endStyle },
+        ];
+        this.bridges = [
+          { x: 2130, y: midY - 34, w: 320, bridgeIdx: 2 },
+          { x: 4710, y: midY - 26, w: 320, bridgeIdx: 2 },
+        ];
+        this.platforms = [
+          { x: 2130, y: midY - 34, w: 320, style: gStyle, isBridge: true },
+          { x: 4710, y: midY - 26, w: 320, style: endStyle, isBridge: true },
+          { x: 2880, y: spireY - 20, w: 260, style: gStyle },
+          { x: 520, y: midY - 134, w: 210, style: gStyle },
+          { x: 1120, y: midY - 148, w: 220, style: gStyle },
+          { x: 1680, y: midY - 168, w: 220, style: gStyle },
+          { x: 2540, y: spireY - 144, w: 230, style: gStyle },
+          { x: 3640, y: midY - 142, w: 230, style: endStyle },
+          { x: 4160, y: midY - 172, w: 230, style: endStyle },
+          { x: bossTrigger + 160, y: midY - 150, w: 230, style: endStyle },
+          { x: bossTrigger + 760, y: midY - 150, w: 230, style: endStyle },
+        ];
+        this.interactiveNodes = [
+          { type: "air_updraft", x: 2060, y: midY },
+          { type: "air_updraft", x: 2810, y: spireY },
+          { type: "earth_rock_wall", x: 2620, y: spireY, hp: 2, broken: false, drop: "heal" },
+          { type: "air_updraft", x: 4650, y: midY },
+          { type: "earth_node", x: bossTrigger + 470, y: midY - 6, raised: false, style: endStyle },
+        ];
+      } else if (arch === "fire_ship") {
+        // Multi-deck iron ship/prison catwalks + boiling chasms + iron bridges
+        const deckY = midY - 58;
+        this.segments = [
+          { startX: 0, endX: 740, y: midY, yEnd: midY, style: gStyle },
+          { startX: 740, endX: 2140, y: midY, yEnd: midY, style: gStyle },
+          { startX: 2140, endX: 2400, y: midY, yEnd: deckY, style: gStyle },
+          { startX: 2400, endX: 2780, y: deckY, yEnd: deckY, style: gStyle },
+          { startX: 2780, endX: 3120, y: 820, yEnd: 820, style: gStyle, gap: true },
+          { startX: 3120, endX: 3340, y: deckY, yEnd: midY, style: gStyle },
+          { startX: 3340, endX: 4720, y: midY, yEnd: midY, style: endStyle },
+          { startX: 4720, endX: 4980, y: 820, yEnd: 820, style: endStyle, gap: true },
+          { startX: 4980, endX: 5280, y: midY - 36, yEnd: midY - 36, style: endStyle },
+          { startX: 5280, endX: w, y: midY - 6, yEnd: midY - 6, style: endStyle },
+        ];
+        this.bridges = [
+          { x: 2770, y: deckY + 2, w: 360, bridgeIdx: 3 },
+          { x: 4710, y: midY - 18, w: 280, bridgeIdx: 3 },
+        ];
+        this.platforms = [
+          { x: 2770, y: deckY + 2, w: 360, style: gStyle, isBridge: true },
+          { x: 4710, y: midY - 18, w: 280, style: endStyle, isBridge: true },
+          { x: 480, y: midY - 122, w: 220, style: gStyle },
+          { x: 1080, y: midY - 134, w: 240, style: gStyle },
+          { x: 1620, y: midY - 148, w: 240, style: gStyle },
+          { x: 2480, y: deckY - 136, w: 240, style: gStyle },
+          { x: 3580, y: midY - 128, w: 230, style: endStyle },
+          { x: 4160, y: midY - 146, w: 240, style: endStyle },
+          { x: 5000, y: midY - 168, w: 220, style: endStyle },
+          { x: bossTrigger + 160, y: midY - 142, w: 230, style: endStyle },
+          { x: bossTrigger + 760, y: midY - 142, w: 230, style: endStyle },
+        ];
+        this.interactiveNodes = [
+          { type: "earth_node", x: 960, y: midY, raised: false, style: gStyle },
+          { type: "earth_rock_wall", x: 2660, y: deckY, hp: 2, broken: false, drop: "heal" },
+          { type: "earth_node", x: 3980, y: midY, raised: false, style: endStyle },
+          { type: "air_updraft", x: 4650, y: midY },
+          { type: "earth_node", x: bossTrigger + 470, y: midY - 6, raised: false, style: endStyle },
+        ];
+      } else if (arch === "desert_dunes") {
+        // Rolling sloped sand dunes + sunken library archways
+        this.segments = [
+          { startX: 0, endX: 740, y: midY, yEnd: midY, style: gStyle },
+          { startX: 740, endX: 2140, y: midY, yEnd: midY - 24, style: gStyle },
+          { startX: 2140, endX: 2560, y: midY - 24, yEnd: midY - 82, style: gStyle },
+          { startX: 2560, endX: 2940, y: midY - 82, yEnd: midY - 14, style: gStyle },
+          { startX: 2940, endX: 3340, y: midY - 14, yEnd: midY, style: gStyle },
+          { startX: 3340, endX: 4720, y: midY, yEnd: midY, style: endStyle },
+          { startX: 4720, endX: 5280, y: midY, yEnd: midY - 52, style: endStyle },
+          { startX: 5280, endX: w, y: midY - 6, yEnd: midY - 6, style: endStyle },
+        ];
+        this.bridges = [];
+        this.platforms = [
+          { x: 500, y: midY - 118, w: 220, style: gStyle },
+          { x: 1120, y: midY - 138, w: 230, style: gStyle },
+          { x: 1680, y: midY - 154, w: 230, style: gStyle },
+          { x: 2480, y: midY - 208, w: 240, style: gStyle },
+          { x: 3020, y: midY - 148, w: 220, style: gStyle },
+          { x: 3620, y: midY - 132, w: 230, style: endStyle },
+          { x: 4180, y: midY - 150, w: 230, style: endStyle },
+          { x: 4960, y: midY - 178, w: 220, style: endStyle },
+          { x: bossTrigger + 160, y: midY - 144, w: 230, style: endStyle },
+          { x: bossTrigger + 760, y: midY - 144, w: 230, style: endStyle },
+        ];
+        this.interactiveNodes = [
+          { type: "air_updraft", x: 2380, y: midY - 56 },
+          { type: "earth_rock_wall", x: 2740, y: midY - 54, hp: 2, broken: false, drop: "heal" },
+          { type: "earth_node", x: 3960, y: midY, raised: false, style: endStyle },
+          { type: "earth_rock_wall", x: 4880, y: midY - 18, hp: 2, broken: false, drop: "chi" },
+          { type: "earth_node", x: bossTrigger + 470, y: midY - 6, raised: false, style: endStyle },
+        ];
+      } else if (arch === "swamp_forest") {
+        // Misty swamp/forest river chasms with wooden rope bridges & canopy platforms
+        const bankY = midY - 46;
+        this.segments = [
+          { startX: 0, endX: 740, y: midY, yEnd: midY, style: gStyle },
+          { startX: 740, endX: 2140, y: midY, yEnd: midY, style: gStyle },
+          { startX: 2140, endX: 2440, y: 820, yEnd: 820, style: gStyle, gap: true },
+          { startX: 2440, endX: 2940, y: bankY, yEnd: bankY, style: gStyle },
+          { startX: 2940, endX: 3240, y: 820, yEnd: 820, style: gStyle, gap: true },
+          { startX: 3240, endX: 4720, y: midY, yEnd: midY, style: endStyle },
+          { startX: 4720, endX: 5280, y: midY, yEnd: midY - 42, style: endStyle },
+          { startX: 5280, endX: w, y: midY - 6, yEnd: midY - 6, style: endStyle },
+        ];
+        this.bridges = [
+          { x: 2130, y: midY - 22, w: 320, bridgeIdx: 1 },
+          { x: 2930, y: bankY + 2, w: 320, bridgeIdx: 1 },
+        ];
+        this.platforms = [
+          { x: 2130, y: midY - 22, w: 320, style: gStyle, isBridge: true },
+          { x: 2930, y: bankY + 2, w: 320, style: gStyle, isBridge: true },
+          { x: 500, y: midY - 122, w: 220, style: gStyle },
+          { x: 1120, y: midY - 134, w: 230, style: gStyle },
+          { x: 1680, y: midY - 150, w: 230, style: gStyle },
+          { x: 2560, y: bankY - 142, w: 240, style: gStyle },
+          { x: 3620, y: midY - 128, w: 230, style: endStyle },
+          { x: 4160, y: midY - 154, w: 230, style: endStyle },
+          { x: 4960, y: midY - 174, w: 220, style: endStyle },
+          { x: bossTrigger + 160, y: midY - 144, w: 230, style: endStyle },
+          { x: bossTrigger + 760, y: midY - 144, w: 230, style: endStyle },
+        ];
+        this.interactiveNodes = [
+          { type: "earth_node", x: 960, y: midY, raised: false, style: gStyle },
+          { type: "air_updraft", x: 2500, y: bankY },
+          { type: "earth_rock_wall", x: 2780, y: bankY, hp: 2, broken: false, drop: "heal" },
+          { type: "earth_node", x: 3960, y: midY, raised: false, style: endStyle },
+          { type: "earth_node", x: bossTrigger + 470, y: midY - 6, raised: false, style: endStyle },
+        ];
+      } else {
+        // earth_cliff & volcano_temple: Stepped terraces, Earth Pillars to climb high ledges, stone/iron bridges
+        const ridgeY = midY - 72;
+        const bIdx = arch === "volcano_temple" ? 3 : 2;
+        this.segments = [
+          { startX: 0, endX: 740, y: midY, yEnd: midY, style: gStyle },
+          { startX: 740, endX: 2140, y: midY, yEnd: midY, style: gStyle },
+          { startX: 2140, endX: 2420, y: midY, yEnd: ridgeY, style: gStyle },
+          { startX: 2420, endX: 2860, y: ridgeY, yEnd: ridgeY, style: gStyle },
+          { startX: 2860, endX: 3140, y: 820, yEnd: 820, style: gStyle, gap: true },
+          { startX: 3140, endX: 3340, y: ridgeY, yEnd: midY, style: gStyle },
+          { startX: 3340, endX: 4720, y: midY, yEnd: midY, style: endStyle },
+          { startX: 4720, endX: 4980, y: midY, yEnd: midY - 48, style: endStyle },
+          { startX: 4980, endX: 5280, y: midY - 48, yEnd: midY - 48, style: endStyle },
+          { startX: 5280, endX: w, y: midY - 6, yEnd: midY - 6, style: endStyle },
+        ];
+        this.bridges = [{ x: 2852, y: ridgeY + 2, w: 296, bridgeIdx: bIdx }];
+        this.platforms = [
+          { x: 2852, y: ridgeY + 2, w: 296, style: gStyle, isBridge: true },
+          { x: 520, y: midY - 118, w: 210, style: gStyle },
+          { x: 1080, y: midY - 128, w: 230, style: gStyle },
+          { x: 1620, y: midY - 146, w: 240, style: gStyle },
+          { x: 2240, y: midY - 135, w: 210, style: gStyle },
+          { x: 2520, y: ridgeY - 142, w: 230, style: gStyle },
+          { x: 3560, y: midY - 124, w: 230, style: endStyle },
+          { x: 4120, y: midY - 148, w: 240, style: endStyle },
+          { x: 4980, y: midY - 178, w: 220, style: endStyle },
+          { x: bossTrigger + 160, y: midY - 142, w: 230, style: endStyle },
+          { x: bossTrigger + 760, y: midY - 142, w: 230, style: endStyle },
+        ];
+        this.interactiveNodes = [
+          { type: "earth_node", x: 960, y: midY, raised: false, style: gStyle },
+          { type: "earth_node", x: 2480, y: ridgeY, raised: false, style: gStyle },
+          { type: "earth_rock_wall", x: 2740, y: ridgeY, hp: 2, broken: false, drop: "heal" },
+          { type: "air_updraft", x: 2810, y: ridgeY },
+          { type: "earth_node", x: 3960, y: midY, raised: false, style: endStyle },
+          { type: "earth_rock_wall", x: 4880, y: midY - 22, hp: 2, broken: false, drop: "chi" },
+          { type: "earth_node", x: bossTrigger + 470, y: midY - 6, raised: false, style: endStyle },
+        ];
+      }
+
+      // Story-appropriate friendly NPCs positioned on safe terrain
+      const npcStart =
+        meta.bookId === 0 ? { sprite: "katara", name: "Katara", anim: "idle" } :
+        meta.bookId === 1 ? { sprite: "toph", name: "Toph", anim: "idle" } :
+        meta.bookId === 2 ? { sprite: "sokka", name: "Sokka", anim: "idle" } :
+        { sprite: "katara", name: "Katara", anim: "idle" };
+      const shrineSafe = this.getNearestSafeGround(Math.min(5160, bossTrigger - 300));
+      const shrineX = shrineSafe.x;
+      const shrineY = shrineSafe.y;
+      const npc2Safe = this.getNearestSafeGround(shrineX - 72);
+      this.npcs = [
+        { sprite: npcStart.sprite, anim: npcStart.anim, name: npcStart.name, x: 160, y: this.getGroundY(160), facing: 1 },
+        { sprite: meta.bookId >= 1 ? "toph" : "sokka", anim: "idle", name: meta.bookId >= 1 ? "Toph" : "Sokka", x: npc2Safe.x, y: npc2Safe.y, facing: 1 },
       ];
 
-      // Bridge spanning the canyon chasm (walkable platform)
-      const bridgeY = ridgeY + 2;
-      this.bridges = [
-        { x: 2852, y: bridgeY, w: 296, bridgeIdx: variant === 2 ? 1 : bridgeIdx },
-      ];
+      // Place destructible crates/barrels on elevated platforms & behind rock walls
+      const platProps = this.platforms.filter((p) => !p.isBridge).slice(0, 6);
+      this.props = platProps.map((p, idx) => ({
+        x: Math.round(p.x + p.w * 0.5),
+        y: p.y,
+        hp: 1,
+        drop: idx % 2 === 0 ? "chi" : "heal",
+        broken: false,
+      }));
 
-      // Multi-tier platforms across exploration, combat arenas, and boss arena
-      this.platforms = [
-        { x: 2852, y: bridgeY, w: 296, style: gStyle, isBridge: true },
-        { x: 520, y: midY - 118, w: 210, style: gStyle },
-        { x: 1080, y: midY - 128, w: 230, style: gStyle },
-        { x: 1620, y: midY - 146, w: 240, style: gStyle },
-        { x: 2240, y: midY - 135, w: 210, style: gStyle },
-        { x: 2520, y: ridgeY - 138, w: 230, style: gStyle },
-        { x: 2920, y: ridgeY - 150, w: 210, style: gStyle },
-        { x: 3560, y: midY - 124, w: 230, style: endStyle },
-        { x: 4120, y: midY - 148, w: 240, style: endStyle },
-        { x: 4980, y: midY - 178, w: 220, style: endStyle },
-        { x: bossTrigger + 160, y: midY - 142, w: 230, style: endStyle },
-        { x: bossTrigger + 760, y: midY - 142, w: 230, style: endStyle },
-      ];
-
-      // Interactive Bending Terrain (Earth Pillars, Destructible Rock Walls, Air Updrafts)
-      this.interactiveNodes = [
-        { type: "earth_node", x: 960, y: midY, raised: false, style: gStyle },
-        { type: "air_updraft", x: 2360, y: ridgeY + 26 },
-        { type: "earth_rock_wall", x: 2740, y: ridgeY, hp: 2, broken: false, drop: "heal" },
-        { type: "air_updraft", x: 2810, y: ridgeY },
-        { type: "earth_node", x: 3960, y: midY, raised: false, style: endStyle },
-        { type: "earth_rock_wall", x: 4880, y: midY - 22, hp: 2, broken: false, drop: "chi" },
-        { type: "earth_node", x: bossTrigger + 470, y: midY - 6, raised: false, style: endStyle },
-      ];
-
-      this.props = [
-        { x: 625, y: midY - 118, hp: 1, drop: "chi", broken: false },
-        { x: 1740, y: midY - 146, hp: 1, drop: "heal", broken: false },
-        { x: 2635, y: ridgeY - 138, hp: 1, drop: "chi", broken: false },
-        { x: 4240, y: midY - 148, hp: 1, drop: "heal", broken: false },
-        { x: 5090, y: midY - 178, hp: 1, drop: "heal", broken: false },
-        { x: bossTrigger + 275, y: midY - 142, hp: 1, drop: "heal", broken: false },
-        { x: bossTrigger + 875, y: midY - 142, hp: 1, drop: "chi", broken: false },
-      ];
-
-      this.shrines = [{ x: Math.min(5140, bossTrigger - 540), y: midY - 44, activated: false }];
+      this.shrines = [{ x: shrineX, y: shrineY, activated: false }];
       this.signs = [
         {
-          x: 320,
-          y: midY - 90,
+          x: 360,
+          y: this.getGroundY(360) - 90,
           title: `MÀN ${meta.code}: ${meta.title.toUpperCase()}`,
           desc: "[A/D] Chạy • [Space] Nhảy/Lướt • [3/F] Thổ Thuật dựng trụ & phá đá • Khe gió bay cao",
         },
       ];
 
-      // Scale wave difficulty & iconic regional enemies across the 4 books
+      // Place ranged enemies on elevated platforms & melee guards on ground
       const book = meta.bookId;
       const w1Spawns =
         meta.id === 6
-          ? [{ kind: "sandbender", x: 1360 }, { kind: "buzzard_wasp", x: 1620 }, { kind: "sandbender", x: 1840 }]
+          ? [{ kind: "sandbender", x: 1220, y: midY - 138 }, { kind: "buzzard_wasp", x: 1620, y: midY - 154 }, { kind: "sandbender", x: 1840 }]
           : meta.id === 7
-          ? [{ kind: "dai_li_agent", x: 1360 }, { kind: "mai_enemy", x: 1620 }, { kind: "dai_li_agent", x: 1840 }]
+          ? [{ kind: "dai_li_agent", x: 1360 }, { kind: "mai_enemy", x: 1680, y: midY - 146 }, { kind: "dai_li_agent", x: 1840 }]
           : meta.id === 8
-          ? [{ kind: "fire_tank", x: 1460 }, { kind: "firebender", x: 1760 }]
+          ? [{ kind: "fire_tank", x: 1460 }, { kind: "firebender", x: 1700, y: midY - 148 }]
           : meta.id === 9
-          ? [{ kind: "mai_ty_lee", x: 1380 }, { kind: "mai_enemy", x: 1640 }, { kind: "firebender", x: 1860 }]
+          ? [{ kind: "mai_ty_lee", x: 1380 }, { kind: "mai_enemy", x: 1680, y: midY - 148 }, { kind: "firebender", x: 1860 }]
           : book === 0
-          ? [{ kind: "fire_grunt", x: 1320 }, { kind: "fire_grunt", x: 1560 }, { kind: "firebender", x: 1800 }]
+          ? [{ kind: "fire_grunt", x: 1320 }, { kind: "fire_grunt", x: 1560 }, { kind: "firebender", x: 1740, y: midY - 148 }]
           : book === 1
-          ? [{ kind: "shield_captain", x: 1360 }, { kind: "dai_li_agent", x: 1620 }, { kind: "fire_grunt", x: 1840 }]
-          : [{ kind: "shield_captain", x: 1360 }, { kind: "firebender", x: 1620 }, { kind: "shield_captain", x: 1840 }];
+          ? [{ kind: "shield_captain", x: 1360 }, { kind: "dai_li_agent", x: 1680, y: midY - 146 }, { kind: "fire_grunt", x: 1840 }]
+          : [{ kind: "shield_captain", x: 1360 }, { kind: "firebender", x: 1700, y: midY - 148 }, { kind: "shield_captain", x: 1840 }];
 
       const w2Spawns =
         meta.id === 6
-          ? [{ kind: "sandbender", x: 3880 }, { kind: "buzzard_wasp", x: 4160 }, { kind: "buzzard_wasp", x: 4400 }]
+          ? [{ kind: "sandbender", x: 3720, y: midY - 132 }, { kind: "buzzard_wasp", x: 4220, y: midY - 150 }, { kind: "buzzard_wasp", x: 4400 }]
           : meta.id === 7
-          ? [{ kind: "dai_li_agent", x: 3880 }, { kind: "dai_li_agent", x: 4160 }, { kind: "shield_captain", x: 4400 }]
+          ? [{ kind: "dai_li_agent", x: 3880 }, { kind: "dai_li_agent", x: 4220, y: midY - 148 }, { kind: "shield_captain", x: 4400 }]
           : meta.id === 8
-          ? [{ kind: "fire_tank", x: 3940 }, { kind: "shield_captain", x: 4240 }, { kind: "firebender", x: 4460 }]
+          ? [{ kind: "fire_tank", x: 3940 }, { kind: "shield_captain", x: 4240 }, { kind: "firebender", x: 4260, y: midY - 146 }]
           : meta.id === 9
-          ? [{ kind: "mai_ty_lee", x: 3880 }, { kind: "shield_captain", x: 4160 }, { kind: "firebender", x: 4400 }]
+          ? [{ kind: "mai_ty_lee", x: 3880 }, { kind: "shield_captain", x: 4160 }, { kind: "firebender", x: 4260, y: midY - 146 }]
           : book <= 1
-          ? [{ kind: "fire_grunt", x: 3880 }, { kind: "shield_captain", x: 4160 }, { kind: "firebender", x: 4400 }]
-          : [{ kind: "shield_captain", x: 3880 }, { kind: "firebender", x: 4120 }, { kind: "firebender", x: 4340 }, { kind: "shield_captain", x: 4500 }];
+          ? [{ kind: "fire_grunt", x: 3880 }, { kind: "shield_captain", x: 4160 }, { kind: "firebender", x: 4260, y: midY - 148 }]
+          : [{ kind: "shield_captain", x: 3880 }, { kind: "firebender", x: 3680, y: midY - 128 }, { kind: "firebender", x: 4260, y: midY - 148 }, { kind: "shield_captain", x: 4500 }];
 
       this.encounters = [
         {
@@ -757,7 +955,8 @@
         if (!enc.triggered && player.x >= enc.triggerX) {
           enc.triggered = true;
           for (const sp of enc.spawns) {
-            const enemy = new window.EnemyUnit(sp.kind, sp.x, this.getGroundY(sp.x));
+            const sy = sp.y != null ? sp.y : this.getGroundY(sp.x);
+            const enemy = new window.EnemyUnit(sp.kind, sp.x, sy);
             if (sp.hpOverride) {
               enemy.maxHp = sp.hpOverride;
               enemy.hp = sp.hpOverride;
@@ -810,14 +1009,17 @@
       const maxCamX = Math.max(1, this.width - 1280);
       const t = Math.max(0, Math.min(1, camX / maxCamX));
       const meta = this.meta || STAGES_META[0];
+      const bookRow = Math.max(0, Math.min(3, meta.bookId || 0));
+      const skyRow = bookRow === 3 ? 3 : bookRow; // 0:Water, 1:Earth, 2:Fire, 3:Air
 
-      const drawOverscanBg = (img, progress, alpha = 1.0) => {
+      // Layer 0: Stage sky/horizon vista (slow 0.08x drift)
+      const drawHorizonBg = (img, progress, alpha = 1.0) => {
         if (!img || alpha <= 0.001) return;
-        const scale = 1.14;
+        const scale = 1.1;
         const drawW = 1280 * scale;
         const drawH = 720 * scale;
-        const dx = -progress * (drawW - 1280);
-        const dy = -(drawH - 720) * 0.56;
+        const dx = -progress * (drawW - 1280) * 0.45;
+        const dy = -(drawH - 720) * 0.36;
         ctx.save();
         ctx.globalAlpha = alpha;
         ctx.drawImage(img, dx, dy, drawW, drawH);
@@ -827,17 +1029,55 @@
       if (meta.bgEndKey && meta.bgEndKey !== meta.bgKey) {
         const startImg = assets.get(bgs[meta.bgKey]) || assets.get(bgs.vista);
         const endImg = assets.get(bgs[meta.bgEndKey]) || startImg;
-        const fadeStart = 2900;
-        const fadeEnd = 3750;
-        const fade = Math.max(0, Math.min(1, (camX - fadeStart) / (fadeEnd - fadeStart)));
-        const startT = Math.max(0, Math.min(1, camX / fadeEnd));
-        const endT = Math.max(0, Math.min(1, (camX - fadeStart) / Math.max(1, maxCamX - fadeStart)));
-
-        if (fade < 1) drawOverscanBg(startImg, startT, 1.0);
-        if (fade > 0) drawOverscanBg(endImg, endT, fade);
+        const fade = Math.max(0, Math.min(1, (camX - 3200) / 1100));
+        if (fade < 1) drawHorizonBg(startImg, t, 0.85);
+        if (fade > 0) drawHorizonBg(endImg, t, 0.85 * fade);
       } else {
         const img = assets.get(bgs[meta.bgKey]) || assets.get(bgs.vista);
-        drawOverscanBg(img, t, 1.0);
+        drawHorizonBg(img, t, 0.85);
+      }
+
+      // Layer 1: Drifting painted clouds (0.16x parallax)
+      const cloudsImg = assets.get(bgs.bg_layer_clouds);
+      if (cloudsImg) {
+        const ccw = Math.round(cloudsImg.naturalWidth / 4);
+        const cch = cloudsImg.naturalHeight;
+        const drift = (camX * 0.16) % 1600;
+        ctx.save();
+        ctx.globalAlpha = 0.72;
+        for (let i = 0; i < 4; i++) {
+          const cx = ((i * 420 - drift) % 1680 + 1680) % 1680 - 240;
+          const cy = 22 + (i % 2) * 34;
+          ctx.drawImage(cloudsImg, i * ccw, 0, ccw, cch, cx, cy, 240, 140);
+        }
+        ctx.restore();
+      }
+
+      // Layer 2: Far mountain ridges with transparent sky (0.36x parallax)
+      const farImg = assets.get(bgs.bg_layer_far);
+      if (farImg) {
+        const fw = farImg.naturalWidth;
+        const fh = Math.round(farImg.naturalHeight / 4);
+        const tileW = 1024;
+        const scrollX = (camX * 0.36) % tileW;
+        ctx.save();
+        ctx.globalAlpha = 0.88;
+        for (let x = -scrollX; x < 1280; x += tileW) {
+          ctx.drawImage(farImg, 0, skyRow * fh, fw, fh, x, 240, tileW, 280);
+        }
+        ctx.restore();
+      }
+
+      // Layer 3: Midground biome structures & banners with transparent sky (0.64x parallax)
+      const midImg = assets.get(bgs.bg_layer_mid);
+      if (midImg) {
+        const mw = midImg.naturalWidth;
+        const mh = Math.round(midImg.naturalHeight / 4);
+        const tileW = 1120;
+        const scrollX = (camX * 0.64) % tileW;
+        for (let x = -scrollX; x < 1280; x += tileW) {
+          ctx.drawImage(midImg, 0, skyRow * mh, mw, mh, x, 336, tileW, 274);
+        }
       }
     }
 
@@ -990,6 +1230,22 @@
           ctx.drawImage(kz, kx, 80, 680, 420);
           ctx.restore();
         }
+      }
+
+      // Friendly story NPCs placed at start / shrine overlooks
+      for (const npc of this.npcs) {
+        if (npc.x < viewLeft - 100 || npc.x > viewRight + 100) continue;
+        const f = Math.floor((Date.now() * 0.006) % 4);
+        assets.drawSprite(ctx, npc.sprite, npc.anim || "idle", f, npc.x, npc.y, npc.facing || 1, 0.88, 1.0, false);
+        ctx.save();
+        ctx.textAlign = "center";
+        ctx.font = "800 12px 'Be Vietnam Pro', -apple-system, sans-serif";
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = "#060d18";
+        ctx.fillStyle = "#67e8f9";
+        ctx.strokeText(npc.name, npc.x, npc.y - 118);
+        ctx.fillText(npc.name, npc.x, npc.y - 118);
+        ctx.restore();
       }
 
       const propsImg = assets.get(assets.atlas.backgrounds.props);
