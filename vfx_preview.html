@@ -88,19 +88,20 @@
     <button id="btn-auto" class="active">▶ Tự Động Lần Lượt</button>
     <button data-demo="0">💨 Phong Thuật (Gió & Lá)</button>
     <button data-demo="1">💧 Thủy Thuật (Roi Nước)</button>
-    <button data-demo="2">🪨 Thổ Thuật (Sóng 3 Trụ Đá)</button>
-    <button data-demo="3">🔥 Hỏa Thuật (Luồng Lửa)</button>
-    <button data-demo="4">⚡ Lôi Thuật (Sét Azula)</button>
-    <button data-demo="5">🪃 Sokka Boomerang</button>
-    <button data-demo="6">🌟 Trạng Thái Avatar</button>
+    <button data-demo="2">🪨 Thổ 1: Sóng Trụ Địa Chấn</button>
+    <button data-demo="3">🪨 Thổ 2: Phi Thạch Ném Đá</button>
+    <button data-demo="4">🔥 Hỏa Thuật (Luồng Lửa)</button>
+    <button data-demo="5">⚡ Lôi Thuật (Sét Azula)</button>
+    <button data-demo="6">🪃 Sokka Boomerang</button>
+    <button data-demo="7">🌟 Trạng Thái Avatar</button>
     <button id="btn-slow">🐢 Slow-Mo 0.5x: TẮT</button>
     <button onclick="location.href='index.html'">🏠 Về Game</button>
   </div>
 
-  <script src="assets/atlas_manifest.js?v=20261227d"></script>
-  <script src="src/audio.js?v=20261227d"></script>
-  <script src="src/engine_core.js?v=20261227d"></script>
-  <script src="src/entities.js?v=20261227d"></script>
+  <script src="assets/atlas_manifest.js?v=20261227e"></script>
+  <script src="src/audio.js?v=20261227e"></script>
+  <script src="src/engine_core.js?v=20261227e"></script>
+  <script src="src/entities.js?v=20261227e"></script>
   <script>
     (async function () {
       const canvas = document.getElementById("previewCanvas");
@@ -153,13 +154,14 @@
       dummyGame.enemies.push(target);
 
       const demoNames = [
-        "1. PHONG THUẬT — Luồng Gió Xoắn, Dải Lụa Khí & Va Chạm Lá Bay",
-        "2. THỦY THUẬT — Roi Nước Uốn Lượn & Thủy Kích",
-        "3. THỔ THUẬT — Sóng 3 Trụ Đá Trồi Mặt Đất Nối Tiếp + Tảng Đá Nảy",
-        "4. HỎA THUẬT — Luồng Lửa Gia Tốc + Đuôi Khói Lửa & Nổ Bùng",
-        "5. LÔI THUẬT — Tia Sét Ziczac Phân Nhánh & Hỏa Lam",
-        "6. SOKKA — Boomerang Thép Xoay Tít Bay Vòng Trở Về",
-        "7. TRẠNG THÁI AVATAR — Vòng Xoay 4 Nguyên Tố & Hào Quang Thế Thần",
+        "1. PHONG THUẬT — Luồng Xoáy Khí Khoan & Va Chạm Lá Bay",
+        "2. THỦY THUẬT — Roi Nước Quất Nhanh & Thủy Kích",
+        "3. THỔ THUẬT 1 — Sóng Trụ Địa Chấn Kết Thúc Đúng Chân Địch (Trụ Trước Tự Tan)",
+        "4. THỔ THUẬT 2 — Phi Thạch Thổ Quốc (Ném Tảng Đá Lăn Nảy)",
+        "5. HỎA THUẬT — Luồng Lửa Gia Tốc & Nổ Bùng",
+        "6. LÔI THUẬT — Tia Sét Ziczac Phân Nhánh",
+        "7. SOKKA — Boomerang Thép Xoay Tít Bay Vòng Trở Về",
+        "8. TRẠNG THÁI AVATAR — Vòng Xoay 4 Nguyên Tố & Hào Quang Thế Thần",
       ];
 
       let autoMode = true;
@@ -173,20 +175,27 @@
         const p = dummyGame.player;
         p.x = 260;
         p.y = 560;
+        p.onGround = true;
         p.facing = 1;
         p.chi = p.maxChi;
         p.cooldowns = [0, 0, 0, 0];
         p.kataraCd = 0; p.sokkaCd = 0; p.tophCd = 0;
-        target.x = 930;
+        target.x = 640;
         target.y = 560;
         target.hp = 999999;
         target.dead = false;
         target.chillTimer = 0;
         target.burnTimer = 0;
 
-        if (idx <= 3) {
+        if (idx <= 2) {
           p.tryCastElement(idx, dummyGame);
+        } else if (idx === 3) {
+          p.onGround = false;
+          p.y = 480;
+          p.tryCastElement(2, dummyGame);
         } else if (idx === 4) {
+          p.tryCastElement(3, dummyGame);
+        } else if (idx === 5) {
           p.anim = "cast_fire_tornado";
           p.state = "cast";
           p.stateTimer = 0.4;
@@ -196,6 +205,7 @@
               y: p.y - 60,
               vx: 580,
               syncToLife: true,
+              alignToVelocity: true,
               facing: 1,
               vfx: "lightning_bolt",
               scale: 1.35,
@@ -208,9 +218,9 @@
               trailColor: "#67e8f9",
             })
           );
-        } else if (idx === 5) {
-          p.summonSokka(dummyGame);
         } else if (idx === 6) {
+          p.summonSokka(dummyGame);
+        } else if (idx === 7) {
           p.avatarGauge = 100;
           p.activateAvatarState(dummyGame);
         }
@@ -263,7 +273,7 @@
         }
 
         dummyGame.player.update(dt, dummyInput, dummyGame);
-        target.x = 930;
+        target.x = 640;
         target.vx = 0;
         if (target.flashTimer > 0) target.flashTimer -= dt;
         target.anim = target.flashTimer > 0 ? "hurt" : "idle";

@@ -731,53 +731,84 @@
           })
         );
       } else if (elemIdx === 2) {
-        // THỔ THUẬT: Sóng 3 Trụ Đá Trồi Mặt Đất (cách đều thoáng mắt) + Tảng Đá Lăn!
+        // THỔ THUẬT: Tính vị trí địch đứng để dựng sóng trụ đất kết thúc đúng tại chân địch, trụ trước tự tan!
         this.anim = "cast_earth";
         window.GameAudio.sfx("earth_slam");
         game.camera.shake(10, 0.24);
-        game.particles.floatText(this.x, this.y - 108, "Cột Đá Thổ Quốc!", "#fde047", 21);
-        const slamX = this.x + this.facing * 80;
-        game.particles.burst(slamX, this.y, "#a16207", 14, 230, 4.8);
-        game.world.hitPropsAt(slamX, this.y - 40, 85, game);
 
-        // 3 sequential staggered erupting earth pillars spaced cleanly 135px apart
-        [0, 135, 270].forEach((stepX, idx) => {
-          const px = slamX + this.facing * stepX;
-          const firePillar = () => {
-            const gy = game.world.getGroundY(px);
-            game.particles.spawnVfx(idx === 2 ? "earth_wall" : "earth_pillar", px, gy - 54, this.facing, 0.98 + idx * 0.06, 9);
-          };
-          if (idx === 0 || !game.scheduleSpawn) firePillar();
-          else game.scheduleSpawn(idx * 0.12, firePillar);
-        });
-        for (const e of game.enemies) {
-          if (!e.dead && Math.abs(e.x - (slamX + this.facing * 90)) < 175 && Math.abs(e.y - this.y) < 95) {
-            e.takeDamage(Math.round(36 * dmgMul), this.facing * 260, -340, "earth", true, game);
-            this.addCombo();
-            this.gainAvatarEnergy(8);
+        const startX = this.x + this.facing * 72;
+        if (this.onGround) {
+          // Chiêu 1 (Mặt đất): Sóng Trụ Địa Chấn tìm mục tiêu gần nhất phía trước
+          game.particles.floatText(this.x, this.y - 108, "Sóng Trụ Địa Chấn!", "#fde047", 21);
+          let targetEnemy = null;
+          let bestDist = 480;
+          for (const e of game.enemies) {
+            if (e.dead) continue;
+            const d = (e.x - this.x) * this.facing;
+            if (d > 40 && d < bestDist) {
+              bestDist = d;
+              targetEnemy = e;
+            }
           }
+          const endX = targetEnemy ? targetEnemy.x : this.x + this.facing * 280;
+          const totalDist = Math.max(70, Math.abs(endX - startX));
+          const steps = Math.max(2, Math.min(4, Math.round(totalDist / 95) + 1));
+
+          for (let idx = 0; idx < steps; idx++) {
+            const ratio = steps === 1 ? 1 : idx / (steps - 1);
+            const px = startX + (endX - startX) * ratio;
+            const isFinal = idx === steps - 1;
+            const delay = idx * 0.08;
+
+            const spawnPillar = () => {
+              const gy = game.world.getGroundY(px);
+              // Trụ trước trồi nhanh rồi biến mất (fps cao), trụ cuối tại chân địch giữ lâu & to hơn!
+              const vfxName = isFinal ? "earth_wall" : "earth_pillar";
+              const sc = isFinal ? 1.18 : 0.88;
+              const fps = isFinal ? 9 : 14;
+              game.particles.spawnVfx(vfxName, px, gy - 54, this.facing, sc, fps);
+              game.world.hitPropsAt(px, gy - 40, 65, game);
+
+              if (isFinal) {
+                game.particles.spawnVfx("earth_dust_impact", px, gy - 32, this.facing, 0.9, 16);
+                game.particles.burst(px, gy - 12, "#a16207", 14, 220, 4.8);
+                for (const e of game.enemies) {
+                  if (!e.dead && Math.abs(e.x - px) < 90 && Math.abs(e.y - gy) < 110) {
+                    e.takeDamage(Math.round(38 * dmgMul), this.facing * 220, -370, "earth", true, game);
+                    this.addCombo();
+                    this.gainAvatarEnergy(10);
+                  }
+                }
+              }
+            };
+
+            if (delay === 0 || !game.scheduleSpawn) spawnPillar();
+            else game.scheduleSpawn(delay, spawnPillar);
+          }
+        } else {
+          // Chiêu 2 (Trên không): Phi Thạch Thổ Quốc ném tảng đá từ trên cao!
+          game.particles.floatText(this.x, this.y - 108, "Phi Thạch Thổ Quốc!", "#fde047", 21);
+          game.projectiles.push(
+            new BendingProjectile({
+              x: startX,
+              y: this.y - 44,
+              vx: this.facing * 480,
+              vy: 90,
+              gravity: 880,
+              bounceGround: true,
+              syncToLife: true,
+              facing: this.facing,
+              vfx: "earth_stone",
+              scale: 1.05,
+              radius: 44,
+              damage: Math.round(34 * dmgMul),
+              pierce: 3,
+              life: 1.35,
+              element: "earth",
+              breaksGuard: true,
+            })
+          );
         }
-        // Rolling/Bouncing Boulder projectile (4-frame tumble without spinning dust trail!)
-        game.projectiles.push(
-          new BendingProjectile({
-            x: slamX,
-            y: this.y - 48,
-            vx: this.facing * 430,
-            vy: -180,
-            gravity: 880,
-            bounceGround: true,
-            syncToLife: true,
-            facing: this.facing,
-            vfx: "earth_stone",
-            scale: 1.0,
-            radius: 42,
-            damage: Math.round(30 * dmgMul),
-            pierce: 3,
-            life: 1.55,
-            element: "earth",
-            breaksGuard: true,
-          })
-        );
       } else if (elemIdx === 3) {
         // HỎA THUẬT: Luồng Lửa Hỏa Long Gia Tốc sắc nét!
         this.anim = "cast_fire_tornado";
@@ -896,11 +927,9 @@
         frame: 0,
         life: 1.1,
       });
-      // Erupt 3 earth stone walls around Toph!
-      [-95, 0, 95].forEach((ox) => {
-        game.particles.spawnVfx("earth_wall", this.x + this.facing * 40 + ox, this.y - 44, this.facing, 1.1, 12);
-      });
-      // Massive guard-breaking boulder launch + shockwave!
+      // Toph erupts 1 massive stone wall in front and hurls 1 boulder cleanly!
+      const wallX = this.x + this.facing * 95;
+      game.particles.spawnVfx("earth_wall", wallX, this.y - 54, this.facing, 1.18, 10);
       for (const e of game.enemies) {
         if (!e.dead && Math.abs(e.x - this.x) < 250) {
           const dir = e.x >= this.x ? 1 : -1;

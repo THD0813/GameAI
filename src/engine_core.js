@@ -49,7 +49,7 @@
               if (onProgress) onProgress(done, total);
               resolve();
             };
-            const rawUrl = uris[relPath] || (relPath + "?v=20261227d");
+            const rawUrl = uris[relPath] || (relPath + "?v=20261227e");
             img.src = rawUrl;
           })
       );
