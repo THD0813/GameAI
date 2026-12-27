@@ -1071,32 +1071,52 @@
         ctx.restore();
       }
 
-      // Layer 2: Far mountain ridges with transparent sky (0.36x parallax)
+      // Layer 2: Far mountain ridges with transparent sky (0.36x parallax, mirrored seamless tiling)
       const farImg = assets.get(bgs.bg_layer_far);
       if (farImg) {
         const fw = farImg.naturalWidth;
         const fh = Math.round(farImg.naturalHeight / 4);
         const tileW = 1024;
-        const scrollX = (camX * 0.36) % tileW;
+        const rawScroll = camX * 0.36;
+        const firstIdx = Math.floor(rawScroll / tileW);
+        const offset = rawScroll - firstIdx * tileW;
         ctx.save();
         ctx.globalAlpha = isDarkStage ? 0.72 : 0.88;
-        for (let x = -scrollX; x < 1280; x += tileW) {
-          ctx.drawImage(farImg, 0, skyRow * fh, fw, fh, x, 265, tileW, 285);
+        for (let idx = firstIdx, x = -offset; x < 1280; idx++, x += tileW) {
+          ctx.save();
+          if (idx % 2 !== 0) {
+            ctx.translate(x + tileW, 0);
+            ctx.scale(-1, 1);
+            ctx.drawImage(farImg, 0, skyRow * fh + 4, fw, fh - 8, 0, 265, tileW + 1, 295);
+          } else {
+            ctx.drawImage(farImg, 0, skyRow * fh + 4, fw, fh - 8, x, 265, tileW + 1, 295);
+          }
+          ctx.restore();
         }
         ctx.restore();
       }
 
-      // Layer 3: Midground biome structures & banners with transparent sky (0.64x parallax)
+      // Layer 3: Midground biome structures & banners with transparent sky (0.64x parallax, mirrored seamless tiling)
       const midImg = assets.get(bgs.bg_layer_mid);
       if (midImg) {
         const mw = midImg.naturalWidth;
         const mh = Math.round(midImg.naturalHeight / 4);
         const tileW = 1120;
-        const scrollX = (camX * 0.64) % tileW;
+        const rawScroll = camX * 0.64;
+        const firstIdx = Math.floor(rawScroll / tileW);
+        const offset = rawScroll - firstIdx * tileW;
         ctx.save();
         ctx.globalAlpha = isDarkStage ? 0.84 : 0.96;
-        for (let x = -scrollX; x < 1280; x += tileW) {
-          ctx.drawImage(midImg, 0, skyRow * mh, mw, mh, x, 354, tileW, 276);
+        for (let idx = firstIdx, x = -offset; x < 1280; idx++, x += tileW) {
+          ctx.save();
+          if (idx % 2 !== 0) {
+            ctx.translate(x + tileW, 0);
+            ctx.scale(-1, 1);
+            ctx.drawImage(midImg, 0, skyRow * mh + 4, mw, mh - 8, 0, 354, tileW + 1, 286);
+          } else {
+            ctx.drawImage(midImg, 0, skyRow * mh + 4, mw, mh - 8, x, 354, tileW + 1, 286);
+          }
+          ctx.restore();
         }
         ctx.restore();
       }
