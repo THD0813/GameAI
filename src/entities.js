@@ -689,45 +689,43 @@
         game.particles.floatText(this.x, this.y - 108, "Lốc Xoáy Phong Thuật!", "#7dd3fc", 20);
         game.projectiles.push(
           new BendingProjectile({
-            x: this.x + this.facing * 58,
-            y: this.y - 62,
-            vx: this.facing * 280,
-            waveAmp: 8,
-            waveFreq: 8,
+            x: this.x + this.facing * 64,
+            y: this.y - 60,
+            vx: this.facing * 560,
+            accelX: this.facing * 260,
             syncToLife: true,
             facing: this.facing,
             vfx: "air_tornado_col",
-            scale: 1.25,
+            scale: 1.32,
             radius: 56,
-            damage: Math.round(16 * dmgMul),
+            damage: Math.round(20 * dmgMul),
             pierce: 99,
-            multiHitInterval: 0.2,
-            life: 1.5,
+            multiHitInterval: 0.16,
+            life: 0.92,
             element: "air",
             breaksGuard: true,
             liftY: -220,
           })
         );
       } else if (elemIdx === 1) {
-        // THỦY THUẬT: Roi Nước Uốn Lượn (Thuần Thủy Thuật, không lẫn băng)
+        // THỦY THUẬT: Roi Nước Vút Nhanh (Fast Snappy Water Whip, thuần Thủy Thuật)
         this.anim = "cast_water";
         window.GameAudio.sfx("water_whip");
         game.particles.floatText(this.x, this.y - 108, "Thủy Long Roi!", "#38bdf8", 20);
         game.projectiles.push(
           new BendingProjectile({
-            x: this.x + this.facing * 56,
-            y: this.y - 56,
-            vx: this.facing * 460,
-            waveAmp: 14,
-            waveFreq: 11,
+            x: this.x + this.facing * 62,
+            y: this.y - 58,
+            vx: this.facing * 680,
+            accelX: this.facing * 240,
             syncToLife: true,
             facing: this.facing,
             vfx: this.isAvatarState ? "water_wave" : "water_whip",
-            scale: this.isAvatarState ? 1.4 : 1.25,
-            radius: 50,
-            damage: Math.round(28 * dmgMul),
+            scale: this.isAvatarState ? 1.42 : 1.34,
+            radius: 52,
+            damage: Math.round(30 * dmgMul),
             pierce: 5,
-            life: 1.05,
+            life: 0.72,
             element: "water",
             chill: true,
           })
