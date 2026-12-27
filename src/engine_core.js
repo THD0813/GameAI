@@ -49,7 +49,7 @@
               if (onProgress) onProgress(done, total);
               resolve();
             };
-            const rawUrl = uris[relPath] || (relPath + "?v=20261227g");
+            const rawUrl = uris[relPath] || (relPath + "?v=20261227h");
             img.src = rawUrl;
           })
       );
@@ -59,7 +59,7 @@
     async loadCore(onProgress = null) {
       this.atlas = window.AVATAR_ATLAS;
       const paths = new Set();
-      const coreSprites = ["aang", "katara", "sokka", "toph", "suki_assist", "fire_grunt", "firebender", "shield_captain"];
+      const coreSprites = ["aang", "aang_avatar", "katara", "sokka", "toph", "suki_assist", "fire_grunt", "firebender", "shield_captain"];
       coreSprites.forEach((k) => {
         if (this.atlas.sprites[k]) paths.add(this.atlas.sprites[k].path);
       });
