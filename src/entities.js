@@ -33,12 +33,19 @@
           rot: 0,
           boomerangReturn: false,
           returnTimer: 0,
+          waveAmp: 0,
+          waveFreq: 0,
+          wavePhase: 0,
+          accelX: 0,
+          syncToLife: false,
+          maxLife: 0,
           additiveGlow: false,
           trailColor: null,
           dead: false,
         },
         opts
       );
+      if (!this.maxLife) this.maxLife = this.life;
     }
 
     update(dt, game) {
@@ -47,9 +54,17 @@
         this.dead = true;
         return;
       }
-      this.frame += this.fps * dt;
+      if (this.syncToLife && this.maxLife > 0) {
+        const p = Math.max(0, Math.min(0.99, 1 - this.life / this.maxLife));
+        this.frame = p * 4;
+      } else {
+        this.frame += this.fps * dt;
+      }
       if (this.spinSpeed) {
         this.rot += this.spinSpeed * dt;
+      }
+      if (this.accelX) {
+        this.vx += this.accelX * dt;
       }
       if (this.boomerangReturn) {
         this.returnTimer += dt;
@@ -67,6 +82,10 @@
       this.vy += this.gravity * dt;
       this.x += this.vx * dt;
       this.y += this.vy * dt;
+      if (this.waveAmp) {
+        this.wavePhase += (this.waveFreq || 12) * dt;
+        this.y += Math.sin(this.wavePhase) * this.waveAmp * dt * 8;
+      }
 
       // Elemental particle trail (throttled on low quality)
       const q = (game && game.quality) || "medium";
@@ -665,37 +684,43 @@
           new BendingProjectile({
             x: this.x + this.facing * 58,
             y: this.y - 58,
-            vx: this.facing * 235,
+            vx: this.facing * 265,
+            waveAmp: 10,
+            waveFreq: 9,
+            syncToLife: true,
             facing: this.facing,
             vfx: "air_tornado",
-            scale: 1.25,
-            radius: 54,
+            scale: 1.32,
+            radius: 56,
             damage: Math.round(14 * dmgMul),
             pierce: 99,
             multiHitInterval: 0.2,
-            life: 1.85,
+            life: 1.65,
             element: "air",
             breaksGuard: true,
             liftY: -220,
           })
         );
       } else if (elemIdx === 1) {
-        // THỦY THUẬT: Thủy Long Roi & Băng Tiễn Cực Nam (Chill + Spread Shards)
+        // THỦY THUẬT: Roi Nước Uốn Lượn & Băng Tiễn Cực Nam (Sinuous Water Whip + Angled Ice Spears)
         this.anim = "cast_water";
         window.GameAudio.sfx("water_whip");
         game.particles.floatText(this.x, this.y - 108, "Thủy Long & Mưa Băng!", "#38bdf8", 20);
         game.projectiles.push(
           new BendingProjectile({
             x: this.x + this.facing * 56,
-            y: this.y - 54,
-            vx: this.facing * 470,
+            y: this.y - 56,
+            vx: this.facing * 450,
+            waveAmp: 18,
+            waveFreq: 13,
+            syncToLife: true,
             facing: this.facing,
             vfx: "water_whip_proj",
-            scale: 1.15,
-            radius: 46,
+            scale: 1.28,
+            radius: 48,
             damage: Math.round(24 * dmgMul),
             pierce: 4,
-            life: 1.15,
+            life: 1.05,
             element: "water",
             chill: true,
           })
@@ -707,20 +732,21 @@
               y: this.y - 56,
               vx: this.facing * 590,
               vy: vyVal,
+              syncToLife: true,
               facing: this.facing,
               vfx: "ice_shards",
-              scale: 0.85,
-              radius: 26,
+              scale: 0.95,
+              radius: 28,
               damage: Math.round(12 * dmgMul),
               pierce: 2,
-              life: 0.9,
+              life: 0.85,
               element: "water",
               chill: true,
             })
           );
         });
       } else if (elemIdx === 2) {
-        // THỔ THUẬT: Nham Thạch Phá Khiên (Tectonic Guard-Break Slam + Bouncing Boulder!)
+        // THỔ THUẬT: Sóng Trụ Đá Trồi Mặt Đất 3 Nhịp + Tảng Đá Lăn!
         this.anim = "cast_earth";
         window.GameAudio.sfx("earth_slam");
         game.camera.shake(10, 0.24);
@@ -729,10 +755,14 @@
         game.particles.burst(slamX, this.y, "#a16207", 18, 250, 5.5);
         game.world.hitPropsAt(slamX, this.y - 40, 85, game);
 
-        // Immediate AOE Tectonic Pillar shockwave (erupts crystal/stone spikes + breaks shields!)
-        game.particles.spawnVfx("crystal_spikes", slamX, this.y - 36, this.facing, 1.15, 14);
+        // 3 sequential erupting earth pillars along the ground!
+        [0, 92, 184].forEach((stepX, idx) => {
+          const px = slamX + this.facing * stepX;
+          const gy = game.world.getGroundY(px);
+          game.particles.spawnVfx("crystal_spikes", px, gy - 54, this.facing, 1.2 + idx * 0.1, 10 - idx);
+        });
         for (const e of game.enemies) {
-          if (!e.dead && Math.abs(e.x - slamX) < 92 && Math.abs(e.y - this.y) < 90) {
+          if (!e.dead && Math.abs(e.x - (slamX + this.facing * 75)) < 165 && Math.abs(e.y - this.y) < 95) {
             e.takeDamage(Math.round(36 * dmgMul), this.facing * 260, -340, "earth", true, game);
             this.addCombo();
             this.gainAvatarEnergy(8);
@@ -760,7 +790,7 @@
           })
         );
       } else if (elemIdx === 3) {
-        // HỎA THUẬT: Hỏa Long Liệt Trảm (High-damage Piercing Flame Arc + Burn DoT!)
+        // HỎA THUẬT: Luồng Hỏa Long Gia Tốc (Accelerating Fire Whip & Flame Jet + Burn DoT!)
         this.anim = "cast_fire_tornado";
         window.GameAudio.sfx("fire_blast");
         game.particles.burst(this.x + this.facing * 42, this.y - 56, "#fb923c", 12, 220, 4.5, -50);
@@ -769,14 +799,16 @@
           new BendingProjectile({
             x: this.x + this.facing * 54,
             y: this.y - 56,
-            vx: this.facing * 540,
+            vx: this.facing * 420,
+            accelX: this.facing * 360,
+            syncToLife: true,
             facing: this.facing,
             vfx: "fire_arc",
-            scale: 1.25,
-            radius: 48,
+            scale: 1.32,
+            radius: 50,
             damage: Math.round(32 * dmgMul),
             pierce: 5,
-            life: 1.05,
+            life: 0.95,
             element: "fire",
             additiveGlow: true,
             burn: true,
