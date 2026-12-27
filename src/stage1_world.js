@@ -726,20 +726,27 @@
         ];
       }
 
-      // Story-appropriate friendly NPCs positioned on safe terrain
-      const npcStart =
-        meta.bookId === 0 ? { sprite: "katara", name: "Katara", anim: "idle" } :
-        meta.bookId === 1 ? { sprite: "toph", name: "Toph", anim: "idle" } :
-        meta.bookId === 2 ? { sprite: "sokka", name: "Sokka", anim: "idle" } :
-        { sprite: "katara", name: "Katara", anim: "idle" };
+      // Story-appropriate friendly NPCs positioned cleanly away from signpost
       const shrineSafe = this.getNearestSafeGround(Math.min(5160, bossTrigger - 300));
       const shrineX = shrineSafe.x;
       const shrineY = shrineSafe.y;
-      const npc2Safe = this.getNearestSafeGround(shrineX - 72);
-      this.npcs = [
-        { sprite: npcStart.sprite, anim: npcStart.anim, name: npcStart.name, x: 160, y: this.getGroundY(160), facing: 1 },
-        { sprite: meta.bookId >= 1 ? "toph" : "sokka", anim: "idle", name: meta.bookId >= 1 ? "Toph" : "Sokka", x: npc2Safe.x, y: npc2Safe.y, facing: 1 },
-      ];
+      const npc2Safe = this.getNearestSafeGround(shrineX - 78);
+      if (meta.id === 2) {
+        // Stage 1-3 (Blue Spirit Fortress): Blue Spirit waits near shrine
+        this.npcs = [
+          { sprite: "zuko_blue_spirit", anim: "idle", name: "Linh Hồn Xanh", x: npc2Safe.x, y: npc2Safe.y, facing: 1 },
+        ];
+      } else {
+        const npcStart =
+          meta.bookId === 0 ? { sprite: "katara", name: "Katara" } :
+          meta.bookId === 1 ? { sprite: "toph", name: "Toph" } :
+          meta.bookId === 2 ? { sprite: "sokka", name: "Sokka" } :
+          { sprite: "katara", name: "Katara" };
+        this.npcs = [
+          { sprite: npcStart.sprite, anim: "idle", name: npcStart.name, x: 110, y: this.getGroundY(110), facing: 1 },
+          { sprite: meta.bookId >= 1 ? "toph" : "sokka", anim: "idle", name: meta.bookId >= 1 ? "Toph" : "Sokka", x: npc2Safe.x, y: npc2Safe.y, facing: 1 },
+        ];
+      }
 
       // Place destructible crates/barrels on elevated platforms & behind rock walls
       const platProps = this.platforms.filter((p) => !p.isBridge).slice(0, 6);
@@ -754,8 +761,8 @@
       this.shrines = [{ x: shrineX, y: shrineY, activated: false }];
       this.signs = [
         {
-          x: 360,
-          y: this.getGroundY(360) - 90,
+          x: 520,
+          y: this.getGroundY(520) - 185,
           title: `MÀN ${meta.code}: ${meta.title.toUpperCase()}`,
           desc: "[A/D] Chạy • [Space] Nhảy/Lướt • [3/F] Thổ Thuật dựng trụ & phá đá • Khe gió bay cao",
         },
@@ -1009,8 +1016,19 @@
       const maxCamX = Math.max(1, this.width - 1280);
       const t = Math.max(0, Math.min(1, camX / maxCamX));
       const meta = this.meta || STAGES_META[0];
-      const bookRow = Math.max(0, Math.min(3, meta.bookId || 0));
-      const skyRow = bookRow === 3 ? 3 : bookRow; // 0:Water, 1:Earth, 2:Fire, 3:Air
+      // Match parallax biome layers to the stage's ACTUAL groundStyle (not bookId)
+      const styleToLayerRow = {
+        snow: 0, ice: 0,
+        jade: 1, crystal: 1, desert: 1,
+        ship: 2, boiling: 2,
+        stone: 3, air_west: 3,
+      };
+      const skyRow = styleToLayerRow[meta.groundStyle] ?? (meta.bookId || 0);
+      const isDarkStage =
+        meta.groundStyle === "ship" ||
+        meta.groundStyle === "boiling" ||
+        meta.groundStyle === "crystal" ||
+        ["s1_3_fortress", "s4_north_pole", "s2_2_rumble", "s2_4_catacombs", "s3_1_black_sun", "s3_2_boiling_rock", "s3_4_wulong", "s3_hama", "s1_koh_cave"].includes(meta.bgKey);
 
       // Layer 0: Stage sky/horizon vista (slow 0.08x drift)
       const drawHorizonBg = (img, progress, alpha = 1.0) => {
@@ -1030,21 +1048,21 @@
         const startImg = assets.get(bgs[meta.bgKey]) || assets.get(bgs.vista);
         const endImg = assets.get(bgs[meta.bgEndKey]) || startImg;
         const fade = Math.max(0, Math.min(1, (camX - 3200) / 1100));
-        if (fade < 1) drawHorizonBg(startImg, t, 0.85);
-        if (fade > 0) drawHorizonBg(endImg, t, 0.85 * fade);
+        if (fade < 1) drawHorizonBg(startImg, t, 1.0);
+        if (fade > 0) drawHorizonBg(endImg, t, fade);
       } else {
         const img = assets.get(bgs[meta.bgKey]) || assets.get(bgs.vista);
-        drawHorizonBg(img, t, 0.85);
+        drawHorizonBg(img, t, 1.0);
       }
 
-      // Layer 1: Drifting painted clouds (0.16x parallax)
+      // Layer 1: Drifting painted clouds (0.16x parallax, subtle on night/storm stages)
       const cloudsImg = assets.get(bgs.bg_layer_clouds);
       if (cloudsImg) {
         const ccw = Math.round(cloudsImg.naturalWidth / 4);
         const cch = cloudsImg.naturalHeight;
-        const drift = (camX * 0.16) % 1600;
+        const drift = (camX * 0.16) % 1680;
         ctx.save();
-        ctx.globalAlpha = 0.72;
+        ctx.globalAlpha = isDarkStage ? 0.24 : 0.68;
         for (let i = 0; i < 4; i++) {
           const cx = ((i * 420 - drift) % 1680 + 1680) % 1680 - 240;
           const cy = 22 + (i % 2) * 34;
@@ -1061,9 +1079,9 @@
         const tileW = 1024;
         const scrollX = (camX * 0.36) % tileW;
         ctx.save();
-        ctx.globalAlpha = 0.88;
+        ctx.globalAlpha = isDarkStage ? 0.72 : 0.88;
         for (let x = -scrollX; x < 1280; x += tileW) {
-          ctx.drawImage(farImg, 0, skyRow * fh, fw, fh, x, 240, tileW, 280);
+          ctx.drawImage(farImg, 0, skyRow * fh, fw, fh, x, 265, tileW, 285);
         }
         ctx.restore();
       }
@@ -1075,9 +1093,12 @@
         const mh = Math.round(midImg.naturalHeight / 4);
         const tileW = 1120;
         const scrollX = (camX * 0.64) % tileW;
+        ctx.save();
+        ctx.globalAlpha = isDarkStage ? 0.84 : 0.96;
         for (let x = -scrollX; x < 1280; x += tileW) {
-          ctx.drawImage(midImg, 0, skyRow * mh, mw, mh, x, 336, tileW, 274);
+          ctx.drawImage(midImg, 0, skyRow * mh, mw, mh, x, 354, tileW, 276);
         }
+        ctx.restore();
       }
     }
 
@@ -1113,15 +1134,18 @@
         const y1 = seg.yEnd != null ? seg.yEnd : seg.y;
         const segLen = Math.max(1, seg.endX - seg.startX);
         if (groundImg) {
-          const gc = groundImg.naturalHeight;
-          const gCol = styleToGroundCol[seg.style] ?? 0;
-          const stepW = y0 === y1 ? 148 : 52;
+          const gw = groundImg.naturalWidth;
+          const gh = Math.round(groundImg.naturalHeight / 4);
+          const gRow = styleToGroundCol[seg.style] ?? 0;
+          const stepW = y0 === y1 ? 256 : 48;
           for (let sx = Math.floor(x0 / stepW) * stepW; sx < x1; sx += stepW) {
-            const drawW = Math.min(stepW + 2, x1 - sx);
+            const drawW = Math.min(stepW + 1, x1 - sx);
             if (drawW <= 0) continue;
             const tSeg = Math.max(0, Math.min(1, (sx + drawW * 0.5 - seg.startX) / segLen));
             const sy = y0 + (y1 - y0) * tSeg;
-            ctx.drawImage(groundImg, gCol * gc + 4, 6, gc - 8, gc - 6, sx, sy - 4, drawW, 720 - sy + 8);
+            const srcX = ((sx % gw) + gw) % gw;
+            const srcW = Math.min(drawW, gw - srcX);
+            ctx.drawImage(groundImg, srcX, gRow * gh + 4, srcW, gh - 4, sx, sy - 6, drawW, 720 - sy + 10);
           }
         } else {
           ctx.fillStyle = this._groundGrad;
@@ -1232,11 +1256,10 @@
         }
       }
 
-      // Friendly story NPCs placed at start / shrine overlooks
+      // Friendly story NPCs placed at start / shrine overlooks (calm stance, frame 0)
       for (const npc of this.npcs) {
         if (npc.x < viewLeft - 100 || npc.x > viewRight + 100) continue;
-        const f = Math.floor((Date.now() * 0.006) % 4);
-        assets.drawSprite(ctx, npc.sprite, npc.anim || "idle", f, npc.x, npc.y, npc.facing || 1, 0.88, 1.0, false);
+        assets.drawSprite(ctx, npc.sprite, npc.anim || "idle", 0, npc.x, npc.y, npc.facing || 1, 0.88, 1.0, false);
         ctx.save();
         ctx.textAlign = "center";
         ctx.font = "800 12px 'Be Vietnam Pro', -apple-system, sans-serif";

@@ -51,7 +51,7 @@ def convert_one(rel_path: str) -> tuple[str, int, int]:
         tw, th = UI_RESIZE_MAP[rel_path]
         img = img.convert("RGBA").resize((tw, th), Image.Resampling.LANCZOS)
         img.save(dst, format="WEBP", quality=88, method=5)
-    elif rel_path.startswith("assets/backgrounds/bg_") or rel_path in ("assets/ui/title_keyart.png", "assets/ui/world_map_4nations.png"):
+    elif (rel_path.startswith("assets/backgrounds/bg_") and not rel_path.startswith("assets/backgrounds/bg_layer_")) or rel_path in ("assets/ui/title_keyart.png", "assets/ui/world_map_4nations.png"):
         # Backgrounds & keyart: crisp opaque RGB WebP
         img.convert("RGB").save(dst, format="WEBP", quality=82, method=5)
     elif rel_path.startswith("assets/portraits/"):

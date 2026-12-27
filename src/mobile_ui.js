@@ -843,7 +843,7 @@
 
         // Zone tracker
         this.el.hudZoneName.textContent = this.game.world.getZoneName(p.x);
-        const prog = Math.max(0, Math.min(100, (p.x / 6000) * 100));
+        const prog = Math.max(0, Math.min(100, (p.x / Math.max(1, this.game.world.width)) * 100));
         this.el.hudZoneFill.style.width = `${prog.toFixed(1)}%`;
 
         // Combo badge
