@@ -1231,6 +1231,7 @@
 
     draw(ctx) {
       const spriteKey = this.isAvatarState ? "aang_avatar" : "aang";
+      const playerScale = 0.83;
       for (const ai of this.afterimages) {
         window.AssetStore.drawSprite(
           ctx,
@@ -1240,7 +1241,7 @@
           ai.x,
           ai.y,
           ai.facing,
-          1.15,
+          playerScale,
           (ai.life / 0.18) * 0.42,
           true
         );
@@ -1262,9 +1263,9 @@
           "avatar_elemental_ring",
           ringFrame,
           this.x,
-          this.y - 62,
+          this.y - 54,
           1,
-          1.05,
+          0.9,
           ringRot,
           0.92
         );
@@ -1280,7 +1281,7 @@
         this.x,
         this.y,
         this.facing,
-        1.15,
+        playerScale,
         blinkAlpha,
         this.flashTimer > 0
       );
