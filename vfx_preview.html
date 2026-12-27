@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Avatar: Xem Trước Animation Chiêu Thức & Va Chạm 4 Nguyên Tố</title>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@600;800;900&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+    body {
+      min-height: 100vh;
+      background: radial-gradient(circle at center, #0c1938 0%, #030712 100%);
+      color: #f8fafc;
+      font-family: 'Be Vietnam Pro', -apple-system, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      gap: 12px;
+    }
+    h1 {
+      font-size: clamp(16px, 2.2vw, 24px);
+      font-weight: 900;
+      color: #fde047;
+      text-align: center;
+    }
+    .stage-box {
+      width: min(1040px, 98vw);
+      aspect-ratio: 16 / 9;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 2px solid rgba(56, 189, 248, 0.55);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.85);
+      background: #060d1f;
+      position: relative;
+    }
+    canvas { width: 100%; height: 100%; display: block; }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+      max-width: 1040px;
+    }
+    button {
+      padding: 8px 14px;
+      border-radius: 10px;
+      border: 1.5px solid rgba(250, 204, 21, 0.5);
+      background: rgba(12, 24, 48, 0.92);
+      color: #f8fafc;
+      font-family: inherit;
+      font-weight: 800;
+      font-size: 13px;
+      cursor: pointer;
+      transition: transform 0.1s ease, filter 0.15s ease;
+    }
+    button:hover { filter: brightness(1.18); }
+    button:active { transform: scale(0.94); }
+    button.active {
+      background: linear-gradient(135deg, #0284c7, #0ea5e9);
+      border-color: #fde047;
+      color: #fff;
+    }
+    .label-pill {
+      position: absolute;
+      top: 12px;
+      left: 14px;
+      background: rgba(6, 13, 28, 0.84);
+      border: 1.5px solid rgba(250, 204, 21, 0.55);
+      color: #67e8f9;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 800;
+    }
+  </style>
+</head>
+<body>
+  <h1>✨ XEM TRƯỚC ANIMATION CHIÊU THỨC, DẢI NGUYÊN TỐ & VA CHẠM</h1>
+
+  <div class="stage-box">
+    <canvas id="previewCanvas" width="1280" height="720"></canvas>
+    <div id="demo-label" class="label-pill">Đang tải hiệu ứng...</div>
+  </div>
+
+  <div class="controls">
+    <button id="btn-auto" class="active">▶ Tự Động Lần Lượt</button>
+    <button data-demo="0">💨 Phong Thuật (Gió & Lá)</button>
+    <button data-demo="1">💧 Thủy Thuật (Roi Nước & Băng)</button>
+    <button data-demo="2">🪨 Thổ Thuật (Sóng 3 Trụ Đá)</button>
+    <button data-demo="3">🔥 Hỏa Thuật (Luồng Lửa)</button>
+    <button data-demo="4">⚡ Lôi Thuật (Sét Azula)</button>
+    <button data-demo="5">🪃 Sokka Boomerang</button>
+    <button data-demo="6">🌟 Trạng Thái Avatar</button>
+    <button id="btn-slow">🐢 Slow-Mo 0.5x: TẮT</button>
+    <button onclick="location.href='index.html'">🏠 Về Game</button>
+  </div>
+
+  <script src="assets/atlas_manifest.js"></script>
+  <script src="src/audio.js"></script>
+  <script src="src/engine_core.js"></script>
+  <script src="src/entities.js"></script>
+  <script>
+    (async function () {
+      const canvas = document.getElementById("previewCanvas");
+      const ctx = canvas.getContext("2d");
+      const labelEl = document.getElementById("demo-label");
+
+      await window.AssetStore.loadCore();
+      // Also load Azula + stage1 bg for a live scenic backdrop
+      const atlas = window.AVATAR_ATLAS;
+      await window.AssetStore.loadPaths([
+        atlas.backgrounds.stage1_village,
+        atlas.sprites.azula_boss.path,
+      ]);
+
+      const demoWorld = {
+        width: 1280,
+        activeLock: { minX: 40, maxX: 1240 },
+        getGroundY: () => 560,
+        checkPlatformLanding: () => null,
+        hitPropsAt: () => {},
+        spawnPickup: () => {},
+      };
+
+      const dummyGame = {
+        world: demoWorld,
+        quality: "high",
+        dialogueActive: false,
+        score: 0,
+        time: 0,
+        projectiles: [],
+        enemies: [],
+        companions: [],
+        delayedSpawns: [],
+        particles: new window.ParticleSystem(),
+        camera: { shake() {} },
+        player: new window.PlayerAang(260, 560),
+        triggerHitstop() {},
+        triggerAvatarCutIn() {},
+        scheduleSpawn(delay, fn) {
+          this.delayedSpawns.push({ t: delay, fn });
+        },
+        onBossDefeated() {},
+      };
+
+      const target = new window.EnemyUnit("fire_grunt", 930, 560);
+      target.maxHp = 999999;
+      target.hp = 999999;
+      target.facing = -1;
+      dummyGame.enemies.push(target);
+
+      const demoNames = [
+        "1. PHONG THUẬT — Luồng Gió Xoắn, Dải Lụa Khí & Va Chạm Lá Bay",
+        "2. THỦY THUẬT — Roi Nước Uốn Lượn, Băng Tiễn Xoay Góc & Bắn Nước",
+        "3. THỔ THUẬT — Sóng 3 Trụ Đá Trồi Mặt Đất Nối Tiếp + Tảng Đá Nảy",
+        "4. HỎA THUẬT — Luồng Lửa Gia Tốc + Đuôi Khói Lửa & Nổ Bùng",
+        "5. LÔI THUẬT — Tia Sét Ziczac Phân Nhánh & Hỏa Lam",
+        "6. SOKKA — Boomerang Thép Xoay Tít Bay Vòng Trở Về",
+        "7. TRẠNG THÁI AVATAR — Vòng Xoay 4 Nguyên Tố & Hào Quang Thế Thần",
+      ];
+
+      let autoMode = true;
+      let slowMo = false;
+      let currentDemo = 0;
+      let demoTimer = 0.35;
+
+      function triggerDemo(idx) {
+        currentDemo = idx;
+        labelEl.textContent = demoNames[idx];
+        const p = dummyGame.player;
+        p.x = 260;
+        p.y = 560;
+        p.facing = 1;
+        p.chi = p.maxChi;
+        p.cooldowns = [0, 0, 0, 0];
+        p.kataraCd = 0; p.sokkaCd = 0; p.tophCd = 0;
+        target.x = 930;
+        target.y = 560;
+        target.hp = 999999;
+        target.dead = false;
+        target.chillTimer = 0;
+        target.burnTimer = 0;
+
+        if (idx <= 3) {
+          p.tryCastElement(idx, dummyGame);
+        } else if (idx === 4) {
+          p.anim = "cast_fire_tornado";
+          p.state = "cast";
+          p.stateTimer = 0.4;
+          dummyGame.projectiles.push(
+            new window.BendingProjectile({
+              x: p.x + 58,
+              y: p.y - 60,
+              vx: 580,
+              syncToLife: true,
+              facing: 1,
+              vfx: "lightning_bolt",
+              scale: 1.35,
+              radius: 46,
+              damage: 36,
+              pierce: 3,
+              life: 1.15,
+              element: "air",
+              additiveGlow: true,
+              trailColor: "#67e8f9",
+            })
+          );
+        } else if (idx === 5) {
+          p.summonSokka(dummyGame);
+        } else if (idx === 6) {
+          p.avatarGauge = 100;
+          p.activateAvatarState(dummyGame);
+        }
+      }
+
+      document.getElementById("btn-auto").onclick = (e) => {
+        autoMode = !autoMode;
+        e.target.classList.toggle("active", autoMode);
+      };
+      document.getElementById("btn-slow").onclick = (e) => {
+        slowMo = !slowMo;
+        e.target.textContent = `🐢 Slow-Mo 0.5x: ${slowMo ? "BẬT" : "TẮT"}`;
+        e.target.classList.toggle("active", slowMo);
+      };
+      document.querySelectorAll("[data-demo]").forEach((b) => {
+        b.onclick = () => {
+          autoMode = false;
+          document.getElementById("btn-auto").classList.remove("active");
+          triggerDemo(Number(b.dataset.demo));
+        };
+      });
+
+      const dummyInput = {
+        isDown: () => false,
+        wasPressed: () => false,
+      };
+
+      let last = performance.now();
+      function frame(ts) {
+        let dt = Math.min(0.05, (ts - last) / 1000);
+        last = ts;
+        if (slowMo) dt *= 0.45;
+        dummyGame.time += dt;
+
+        demoTimer -= dt;
+        if (demoTimer <= 0) {
+          triggerDemo(currentDemo);
+          if (autoMode) currentDemo = (currentDemo + 1) % demoNames.length;
+          demoTimer = 2.4;
+        }
+
+        // Delayed spawns (e.g. 3-pillar earth wave)
+        for (let i = dummyGame.delayedSpawns.length - 1; i >= 0; i--) {
+          dummyGame.delayedSpawns[i].t -= dt;
+          if (dummyGame.delayedSpawns[i].t <= 0) {
+            const cb = dummyGame.delayedSpawns[i].fn;
+            dummyGame.delayedSpawns.splice(i, 1);
+            cb && cb();
+          }
+        }
+
+        dummyGame.player.update(dt, dummyInput, dummyGame);
+        target.x = 930;
+        target.vx = 0;
+        if (target.flashTimer > 0) target.flashTimer -= dt;
+        target.anim = target.flashTimer > 0 ? "hurt" : "idle";
+        target.animFrame = (target.animFrame + dt * 6) % 4;
+
+        for (let i = dummyGame.companions.length - 1; i >= 0; i--) {
+          const c = dummyGame.companions[i];
+          c.life -= dt;
+          c.frame += dt * 10;
+          if (c.life <= 0) dummyGame.companions.splice(i, 1);
+        }
+
+        const nowSec = dummyGame.time;
+        for (let i = dummyGame.projectiles.length - 1; i >= 0; i--) {
+          const pr = dummyGame.projectiles[i];
+          pr.update(dt, dummyGame);
+          if (pr.dead) {
+            dummyGame.projectiles.splice(i, 1);
+            continue;
+          }
+          const dx = Math.abs(pr.x - target.x);
+          const dy = Math.abs(pr.y - (target.y - 54));
+          if (dx <= pr.radius + 26 && dy <= pr.radius + 42 && pr.canHit(target, nowSec)) {
+            pr.recordHit(target, nowSec);
+            pr.onImpact(dummyGame, target);
+            target.takeDamage(pr.damage, 0, 0, pr.element, pr.breaksGuard, dummyGame);
+            target.hp = 999999;
+            target.state = "idle";
+          }
+          if (pr.dead) dummyGame.projectiles.splice(i, 1);
+        }
+
+        dummyGame.particles.update(dt);
+
+        // Render scene
+        ctx.clearRect(0, 0, 1280, 720);
+        const bg = window.AssetStore.get(atlas.backgrounds.stage1_village);
+        if (bg) {
+          ctx.drawImage(bg, 0, 0, 1280, 720);
+          ctx.fillStyle = "rgba(6, 13, 28, 0.36)";
+          ctx.fillRect(0, 0, 1280, 720);
+        }
+        // Ground line
+        ctx.fillStyle = "rgba(15, 23, 42, 0.68)";
+        ctx.fillRect(0, 560, 1280, 160);
+        ctx.fillStyle = "rgba(103, 232, 249, 0.45)";
+        ctx.fillRect(0, 560, 1280, 3);
+
+        for (const c of dummyGame.companions) {
+          window.AssetStore.drawSprite(ctx, c.sprite, c.anim, c.frame, c.x, c.y, c.facing, 1.2, Math.min(1, c.life * 2.5));
+        }
+        target.draw(ctx);
+        dummyGame.player.draw(ctx);
+        for (const pr of dummyGame.projectiles) pr.draw(ctx);
+        dummyGame.particles.drawWorld(ctx);
+
+        requestAnimationFrame(frame);
+      }
+      requestAnimationFrame(frame);
+    })();
+  </script>
+</body>
+</html>

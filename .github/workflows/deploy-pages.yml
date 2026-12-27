@@ -30,7 +30,7 @@ jobs:
       - name: Prepare static site
         run: |
           mkdir -p _site
-          cp index.html manifest.json spritesheet_viewer.html _site/
+          cp index.html manifest.json spritesheet_viewer.html vfx_preview.html _site/
           cp -r src _site/
           mkdir -p _site/assets/ui
           cp assets/atlas_manifest.js assets/atlas.json _site/assets/
