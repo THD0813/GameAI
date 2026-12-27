@@ -114,6 +114,11 @@
           game.particles.burst(this.x, gy, "#a16207", 6, 130, 3.6);
         }
       }
+
+      // Interactive terrain impact (Earth/Avatar projectiles raise Earth Pillars or shatter Rock Walls)
+      if (!this.isEnemy && game.world && game.world.triggerBendingTerrain && (this.element === "earth" || this.element === "avatar" || this.breaksGuard)) {
+        game.world.triggerBendingTerrain(this.x, this.y, this.facing, this.element === "earth" ? 2 : 0, game, this.element === "avatar");
+      }
     }
 
     onImpact(game, target = null) {
@@ -598,6 +603,30 @@
           this.gliding = false;
         }
       }
+
+      // Earth Rock Wall horizontal barrier
+      if (world.interactiveNodes) {
+        for (const node of world.interactiveNodes) {
+          if (node.type === "earth_rock_wall" && !node.broken) {
+            if (Math.abs(this.x - node.x) < 54 && this.y > node.y - 110) {
+              this.x = this.x < node.x ? node.x - 54 : node.x + 54;
+              this.vx = 0;
+            }
+          }
+        }
+      }
+
+      // Chasm fall safety respawn
+      if (this.y > 750 && world.getNearestSafeGround) {
+        const safe = world.getNearestSafeGround(this.x - 40);
+        this.x = safe.x;
+        this.y = safe.y - 12;
+        this.vy = 0;
+        this.vx = 0;
+        this.invulnTimer = Math.max(this.invulnTimer, 1.0);
+        game.particles.floatText(this.x, this.y - 96, "Rơi xuống vực! (-12 HP)", "#fca5a5", 19);
+        this.hp = Math.max(1, this.hp - 12);
+      }
     }
 
     startComboHit(game) {
@@ -685,6 +714,9 @@
       this.currentActionDuration = 0.36;
       this.stateTimer = 0.36;
       const dmgMul = this.isAvatarState ? 1.4 : 1.0;
+      if (game.world && game.world.triggerBendingTerrain) {
+        game.world.triggerBendingTerrain(this.x + this.facing * 64, this.y, this.facing, elemIdx, game, this.isAvatarState);
+      }
 
       if (elemIdx === 0) {
         // PHONG THUẬT: Mặt đất = Lốc Xoáy; Trên không / Avatar State = Xung Kích Khí Cầu + Lốc Xoáy!
@@ -1114,6 +1146,9 @@
         life: 1.1,
       });
       // Toph erupts 1 massive stone wall in front and hurls 1 boulder cleanly!
+      if (game.world && game.world.triggerBendingTerrain) {
+        game.world.triggerBendingTerrain(this.x + this.facing * 80, this.y, this.facing, 2, game, true);
+      }
       const wallX = this.x + this.facing * 95;
       game.particles.spawnVfx("earth_wall", wallX, this.y - 54, this.facing, 1.18, 10);
       for (const e of game.enemies) {

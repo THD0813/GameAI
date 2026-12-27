@@ -473,52 +473,93 @@
       this.stageId = clamped;
       const meta = STAGES_META[clamped];
       this.meta = meta;
-      this.width = meta.width || 5200;
+      this.width = Math.max(6600, (meta.width || 5200) + 1600);
       this.height = 720;
       this.activeLock = null;
       this.activeEncounter = null;
       this.goArrowTimer = 0;
       this.pickups = [];
+      this.interactiveNodes = [];
+      this.bridges = [];
 
       const gStyle = meta.groundStyle || "snow";
       const endStyle = meta.endGroundStyle || gStyle;
       const w = this.width;
-      const splitX = Math.round(w * 0.68);
-      const bossX = w - 540;
-      const bossTrigger = w - 1380;
+      const splitX = Math.round(w * 0.56);
+      const bossTrigger = w - 1420;
+      const bossX = w - 580;
       const midY = gStyle === "snow" ? 590 : 586;
+      const ridgeY = midY - 64;
+      const variant = meta.id % 3;
+      const bridgeIdx =
+        gStyle === "ice" || gStyle === "snow" ? 0 :
+        gStyle === "ship" || gStyle === "boiling" ? 3 :
+        gStyle === "jade" || gStyle === "stone" || gStyle === "air_west" ? 2 : 1;
 
-      this.segments =
-        endStyle !== gStyle
-          ? [
-              { startX: 0, endX: splitX, y: midY, style: gStyle },
-              { startX: splitX, endX: w, y: 580, style: endStyle },
-            ]
-          : [{ startX: 0, endX: w, y: midY, style: gStyle }];
+      // Multi-elevation terrain with slopes, high ridges, chasms + bridges, and solid arenas
+      this.segments = [
+        { startX: 0, endX: 740, y: midY, yEnd: midY, style: gStyle },
+        { startX: 740, endX: 2140, y: midY, yEnd: midY, style: gStyle }, // Wave 1 solid arena
+        { startX: 2140, endX: 2420, y: midY, yEnd: ridgeY, style: gStyle }, // Sloped cliff ramp up
+        { startX: 2420, endX: 2860, y: ridgeY, yEnd: ridgeY, style: gStyle }, // High ridge plateau
+        { startX: 2860, endX: 3140, y: 820, yEnd: 820, style: gStyle, gap: true }, // Canyon / water chasm
+        { startX: 3140, endX: 3340, y: ridgeY, yEnd: midY, style: gStyle }, // Sloped ramp down
+        { startX: 3340, endX: 4720, y: midY, yEnd: midY, style: endStyle !== gStyle ? endStyle : gStyle }, // Wave 2 solid arena
+        { startX: 4720, endX: 4980, y: midY, yEnd: midY - 44, style: endStyle }, // Step up
+        { startX: 4980, endX: 5280, y: midY - 44, yEnd: midY - 44, style: endStyle }, // Shrine overlook
+        { startX: 5280, endX: w, y: midY - 6, yEnd: midY - 6, style: endStyle }, // Boss Arena
+      ];
 
+      // Bridge spanning the canyon chasm (walkable platform)
+      const bridgeY = ridgeY + 2;
+      this.bridges = [
+        { x: 2852, y: bridgeY, w: 296, bridgeIdx: variant === 2 ? 1 : bridgeIdx },
+      ];
+
+      // Multi-tier platforms across exploration, combat arenas, and boss arena
       this.platforms = [
-        { x: 640, y: 458, w: 230, style: gStyle },
-        { x: 1740, y: 446, w: 250, style: gStyle },
-        { x: 2420, y: 410, w: 240, style: gStyle },
-        { x: bossTrigger + 120, y: 448, w: 230, style: endStyle },
-        { x: bossTrigger + 760, y: 448, w: 230, style: endStyle },
+        { x: 2852, y: bridgeY, w: 296, style: gStyle, isBridge: true },
+        { x: 520, y: midY - 118, w: 210, style: gStyle },
+        { x: 1080, y: midY - 128, w: 230, style: gStyle },
+        { x: 1620, y: midY - 146, w: 240, style: gStyle },
+        { x: 2240, y: midY - 135, w: 210, style: gStyle },
+        { x: 2520, y: ridgeY - 138, w: 230, style: gStyle },
+        { x: 2920, y: ridgeY - 150, w: 210, style: gStyle },
+        { x: 3560, y: midY - 124, w: 230, style: endStyle },
+        { x: 4120, y: midY - 148, w: 240, style: endStyle },
+        { x: 4980, y: midY - 178, w: 220, style: endStyle },
+        { x: bossTrigger + 160, y: midY - 142, w: 230, style: endStyle },
+        { x: bossTrigger + 760, y: midY - 142, w: 230, style: endStyle },
+      ];
+
+      // Interactive Bending Terrain (Earth Pillars, Destructible Rock Walls, Air Updrafts)
+      this.interactiveNodes = [
+        { type: "earth_node", x: 960, y: midY, raised: false, style: gStyle },
+        { type: "air_updraft", x: 2360, y: ridgeY + 26 },
+        { type: "earth_rock_wall", x: 2740, y: ridgeY, hp: 2, broken: false, drop: "heal" },
+        { type: "air_updraft", x: 2810, y: ridgeY },
+        { type: "earth_node", x: 3960, y: midY, raised: false, style: endStyle },
+        { type: "earth_rock_wall", x: 4880, y: midY - 22, hp: 2, broken: false, drop: "chi" },
+        { type: "earth_node", x: bossTrigger + 470, y: midY - 6, raised: false, style: endStyle },
       ];
 
       this.props = [
-        { x: 755, y: 458, hp: 1, drop: "chi", broken: false },
-        { x: 1865, y: 446, hp: 1, drop: "heal", broken: false },
-        { x: 2540, y: 410, hp: 1, drop: "chi", broken: false },
-        { x: bossTrigger + 235, y: 448, hp: 1, drop: "heal", broken: false },
-        { x: bossTrigger + 875, y: 448, hp: 1, drop: "chi", broken: false },
+        { x: 625, y: midY - 118, hp: 1, drop: "chi", broken: false },
+        { x: 1740, y: midY - 146, hp: 1, drop: "heal", broken: false },
+        { x: 2635, y: ridgeY - 138, hp: 1, drop: "chi", broken: false },
+        { x: 4240, y: midY - 148, hp: 1, drop: "heal", broken: false },
+        { x: 5090, y: midY - 178, hp: 1, drop: "heal", broken: false },
+        { x: bossTrigger + 275, y: midY - 142, hp: 1, drop: "heal", broken: false },
+        { x: bossTrigger + 875, y: midY - 142, hp: 1, drop: "chi", broken: false },
       ];
 
-      this.shrines = [{ x: bossTrigger - 540, y: midY, activated: false }];
+      this.shrines = [{ x: Math.min(5140, bossTrigger - 540), y: midY - 44, activated: false }];
       this.signs = [
         {
           x: 320,
-          y: 496,
+          y: midY - 90,
           title: `MÀN ${meta.code}: ${meta.title.toUpperCase()}`,
-          desc: "[A/D] Chạy • [Space] Nhảy kép/Ván diều • [1-4] Nguyên Tố • [Q] Katara • [E] Sokka • [F] Toph",
+          desc: "[A/D] Chạy • [Space] Nhảy/Lướt • [3/F] Thổ Thuật dựng trụ & phá đá • Khe gió bay cao",
         },
       ];
 
@@ -526,37 +567,37 @@
       const book = meta.bookId;
       const w1Spawns =
         meta.id === 6
-          ? [{ kind: "sandbender", x: 1160 }, { kind: "buzzard_wasp", x: 1380 }, { kind: "sandbender", x: 1600 }]
+          ? [{ kind: "sandbender", x: 1360 }, { kind: "buzzard_wasp", x: 1620 }, { kind: "sandbender", x: 1840 }]
           : meta.id === 7
-          ? [{ kind: "dai_li_agent", x: 1160 }, { kind: "mai_enemy", x: 1380 }, { kind: "dai_li_agent", x: 1600 }]
+          ? [{ kind: "dai_li_agent", x: 1360 }, { kind: "mai_enemy", x: 1620 }, { kind: "dai_li_agent", x: 1840 }]
           : meta.id === 8
-          ? [{ kind: "fire_tank", x: 1280 }, { kind: "firebender", x: 1520 }]
+          ? [{ kind: "fire_tank", x: 1460 }, { kind: "firebender", x: 1760 }]
           : meta.id === 9
-          ? [{ kind: "mai_ty_lee", x: 1200 }, { kind: "mai_enemy", x: 1420 }, { kind: "firebender", x: 1620 }]
+          ? [{ kind: "mai_ty_lee", x: 1380 }, { kind: "mai_enemy", x: 1640 }, { kind: "firebender", x: 1860 }]
           : book === 0
-          ? [{ kind: "fire_grunt", x: 1120 }, { kind: "fire_grunt", x: 1320 }, { kind: "firebender", x: 1520 }]
+          ? [{ kind: "fire_grunt", x: 1320 }, { kind: "fire_grunt", x: 1560 }, { kind: "firebender", x: 1800 }]
           : book === 1
-          ? [{ kind: "shield_captain", x: 1180 }, { kind: "dai_li_agent", x: 1400 }, { kind: "fire_grunt", x: 1600 }]
-          : [{ kind: "shield_captain", x: 1160 }, { kind: "firebender", x: 1380 }, { kind: "shield_captain", x: 1600 }];
+          ? [{ kind: "shield_captain", x: 1360 }, { kind: "dai_li_agent", x: 1620 }, { kind: "fire_grunt", x: 1840 }]
+          : [{ kind: "shield_captain", x: 1360 }, { kind: "firebender", x: 1620 }, { kind: "shield_captain", x: 1840 }];
 
       const w2Spawns =
         meta.id === 6
-          ? [{ kind: "sandbender", x: 2360 }, { kind: "buzzard_wasp", x: 2600 }, { kind: "buzzard_wasp", x: 2820 }]
+          ? [{ kind: "sandbender", x: 3880 }, { kind: "buzzard_wasp", x: 4160 }, { kind: "buzzard_wasp", x: 4400 }]
           : meta.id === 7
-          ? [{ kind: "dai_li_agent", x: 2360 }, { kind: "dai_li_agent", x: 2600 }, { kind: "shield_captain", x: 2820 }]
+          ? [{ kind: "dai_li_agent", x: 3880 }, { kind: "dai_li_agent", x: 4160 }, { kind: "shield_captain", x: 4400 }]
           : meta.id === 8
-          ? [{ kind: "fire_tank", x: 2440 }, { kind: "shield_captain", x: 2740 }, { kind: "firebender", x: 2940 }]
+          ? [{ kind: "fire_tank", x: 3940 }, { kind: "shield_captain", x: 4240 }, { kind: "firebender", x: 4460 }]
           : meta.id === 9
-          ? [{ kind: "mai_ty_lee", x: 2380 }, { kind: "shield_captain", x: 2620 }, { kind: "firebender", x: 2840 }]
+          ? [{ kind: "mai_ty_lee", x: 3880 }, { kind: "shield_captain", x: 4160 }, { kind: "firebender", x: 4400 }]
           : book <= 1
-          ? [{ kind: "fire_grunt", x: 2360 }, { kind: "shield_captain", x: 2600 }, { kind: "firebender", x: 2820 }]
-          : [{ kind: "shield_captain", x: 2360 }, { kind: "firebender", x: 2580 }, { kind: "firebender", x: 2780 }, { kind: "shield_captain", x: 2940 }];
+          ? [{ kind: "fire_grunt", x: 3880 }, { kind: "shield_captain", x: 4160 }, { kind: "firebender", x: 4400 }]
+          : [{ kind: "shield_captain", x: 3880 }, { kind: "firebender", x: 4120 }, { kind: "firebender", x: 4340 }, { kind: "shield_captain", x: 4500 }];
 
       this.encounters = [
         {
           id: `${meta.code}_w1`,
-          triggerX: 740,
-          lock: { minX: 560, maxX: 1840 },
+          triggerX: 980,
+          lock: { minX: 760, maxX: 2120 },
           banner: `TIỀN TUYẾN: ${meta.title.toUpperCase()}!`,
           triggered: false,
           cleared: false,
@@ -564,8 +605,8 @@
         },
         {
           id: `${meta.code}_w2`,
-          triggerX: 1980,
-          lock: { minX: 1780, maxX: 3080 },
+          triggerX: 3540,
+          lock: { minX: 3360, maxX: 4680 },
           banner: `ĐỘT KÍCH: ${meta.subtitle.toUpperCase()}!`,
           triggered: false,
           cleared: false,
@@ -574,7 +615,7 @@
         {
           id: `${meta.code}_boss`,
           triggerX: bossTrigger,
-          lock: { minX: Math.max(0, bossTrigger - 140), maxX: Math.min(w, w - 120) },
+          lock: { minX: Math.max(0, bossTrigger - 140), maxX: Math.min(w, w - 100) },
           dialogue: meta.bossIntroKey,
           banner: `BOSS ${meta.code}: ${meta.bossName.toUpperCase()}!`,
           isBossArena: true,
@@ -593,9 +634,51 @@
 
     getGroundY(x) {
       for (const seg of this.segments) {
-        if (x >= seg.startX && x <= seg.endX) return seg.y;
+        if (x >= seg.startX && x <= seg.endX) {
+          if (seg.gap) return 840;
+          const y0 = seg.y;
+          const y1 = seg.yEnd != null ? seg.yEnd : seg.y;
+          if (y0 === y1 || seg.endX === seg.startX) return y0;
+          const t = Math.max(0, Math.min(1, (x - seg.startX) / (seg.endX - seg.startX)));
+          return y0 + (y1 - y0) * t;
+        }
       }
       return 586;
+    }
+
+    getNearestSafeGround(x) {
+      for (let probe = x; probe >= 80; probe -= 60) {
+        const gy = this.getGroundY(probe);
+        if (gy < 700) return { x: probe, y: gy };
+      }
+      return { x: 180, y: 586 };
+    }
+
+    triggerBendingTerrain(x, y, facing, elemIdx, game, forceAll = false) {
+      for (const node of this.interactiveNodes) {
+        const dist = Math.abs(node.x - x);
+        if (node.type === "earth_node" && !node.raised && (elemIdx === 2 || forceAll) && dist <= 220) {
+          node.raised = true;
+          const topY = node.y - 122;
+          this.platforms.push({ x: node.x - 54, y: topY, w: 108, style: node.style || "stone", isEarthPillar: true });
+          window.GameAudio.sfx("earth_slam");
+          game.camera.shake(9, 0.25);
+          game.particles.spawnVfx("earth_pillar", node.x, node.y - 54, facing || 1, 1.25, 12);
+          game.particles.spawnVfx("earth_dust_impact", node.x, node.y - 24, 1, 1.0, 14);
+          game.particles.floatText(node.x, topY - 24, "DỰNG TRỤ ĐÁ THỔ THUẬT!", "#a3e635", 19);
+        } else if (node.type === "earth_rock_wall" && !node.broken && (elemIdx === 2 || forceAll) && dist <= 220) {
+          node.hp -= 1;
+          window.GameAudio.sfx("earth_slam");
+          game.particles.spawnVfx("earth_dust_impact", node.x, node.y - 44, facing || 1, 1.05, 16);
+          game.particles.burst(node.x, node.y - 48, "#a16207", 16, 260, 5.2);
+          if (node.hp <= 0 || forceAll) {
+            node.broken = true;
+            game.camera.shake(10, 0.28);
+            this.spawnPickup(node.x, node.y - 34, node.drop || "heal");
+            game.particles.floatText(node.x, node.y - 96, "PHÁ TAN TƯỜNG ĐÁ!", "#fde047", 20);
+          }
+        }
+      }
     }
 
     spawnPickup(x, y, kind) {
@@ -616,6 +699,21 @@
     update(dt, game) {
       const player = game.player;
       if (this.goArrowTimer > 0) this.goArrowTimer -= dt;
+
+      // Air Updrafts: launch player upward & refresh jumps!
+      for (const node of this.interactiveNodes) {
+        if (node.type === "air_updraft") {
+          if (Math.abs(player.x - node.x) < 52 && player.y >= node.y - 160 && player.y <= node.y + 18) {
+            if (player.vy > -520) {
+              player.vy = -680;
+              player.onGround = false;
+              player.jumpsLeft = 2;
+              window.GameAudio.sfx("air_slash");
+              game.particles.spawnVfx("air_rings", node.x, node.y - 42, 1, 0.9, 18);
+            }
+          }
+        }
+      }
 
       for (const sh of this.shrines) {
         if (!sh.activated && Math.abs(player.x - sh.x) < 58) {
@@ -754,19 +852,52 @@
         this._groundGrad.addColorStop(0, "rgba(10, 18, 34, 0.28)");
         this._groundGrad.addColorStop(1, "rgba(6, 10, 22, 0.72)");
       }
+      const groundImg = assets.get(assets.atlas.backgrounds.terrain_ground);
+      const styleToGroundCol = { snow: 0, ice: 0, jade: 1, ship: 2, boiling: 2, stone: 3, desert: 3, air_west: 3, crystal: 1 };
       for (const seg of this.segments) {
         if (seg.endX < viewLeft || seg.startX > viewRight) continue;
         const x0 = Math.max(seg.startX, viewLeft);
         const x1 = Math.min(seg.endX, viewRight);
         const w = x1 - x0;
-        ctx.fillStyle = this._groundGrad;
-        ctx.fillRect(x0, seg.y + 4, w, 720 - seg.y);
-        ctx.fillStyle =
-          seg.style === "ship" ? "rgba(245, 158, 11, 0.55)" :
-          seg.style === "jade" ? "rgba(163, 230, 53, 0.45)" :
-          seg.style === "stone" ? "rgba(253, 224, 71, 0.42)" :
-          "rgba(186, 230, 253, 0.45)";
-        ctx.fillRect(x0, seg.y, w, 3);
+        if (seg.gap) {
+          // Chasm hazard mist / water / lava glow
+          const chasmCol =
+            seg.style === "ship" || seg.style === "boiling" ? "rgba(234, 88, 12, 0.38)" :
+            seg.style === "ice" || seg.style === "snow" ? "rgba(14, 165, 233, 0.36)" :
+            "rgba(15, 23, 42, 0.55)";
+          ctx.fillStyle = chasmCol;
+          ctx.fillRect(x0, 646, w, 74);
+          continue;
+        }
+        const y0 = seg.y;
+        const y1 = seg.yEnd != null ? seg.yEnd : seg.y;
+        const segLen = Math.max(1, seg.endX - seg.startX);
+        if (groundImg) {
+          const gc = groundImg.naturalHeight;
+          const gCol = styleToGroundCol[seg.style] ?? 0;
+          const stepW = y0 === y1 ? 148 : 52;
+          for (let sx = Math.floor(x0 / stepW) * stepW; sx < x1; sx += stepW) {
+            const drawW = Math.min(stepW + 2, x1 - sx);
+            if (drawW <= 0) continue;
+            const tSeg = Math.max(0, Math.min(1, (sx + drawW * 0.5 - seg.startX) / segLen));
+            const sy = y0 + (y1 - y0) * tSeg;
+            ctx.drawImage(groundImg, gCol * gc + 4, 6, gc - 8, gc - 6, sx, sy - 4, drawW, 720 - sy + 8);
+          }
+        } else {
+          ctx.fillStyle = this._groundGrad;
+          ctx.fillRect(x0, y0 + 4, w, 720 - y0);
+        }
+      }
+
+      // Bridges spanning chasms
+      const bridgesImg = assets.get(assets.atlas.backgrounds.terrain_bridges);
+      for (const br of this.bridges) {
+        if (br.x + br.w < viewLeft || br.x > viewRight) continue;
+        if (bridgesImg) {
+          const bw = Math.round(bridgesImg.naturalWidth / 4);
+          const bh = bridgesImg.naturalHeight;
+          ctx.drawImage(bridgesImg, br.bridgeIdx * bw, 0, bw, bh, br.x - 8, br.y - 6, br.w + 16, 112);
+        }
       }
 
       const platImg = assets.get(assets.atlas.backgrounds.platforms);
@@ -783,6 +914,7 @@
         air_west: { img: platExtraImg || platImg, idx: platExtraImg ? 3 : 2 },
       };
       for (const plat of this.platforms) {
+        if (plat.isBridge || plat.isEarthPillar) continue;
         if (plat.x + plat.w < viewLeft || plat.x > viewRight) continue;
         const entry = styleToSheet[plat.style] || styleToSheet.ice;
         if (entry.img) {
@@ -790,6 +922,27 @@
           const pch = entry.img.naturalHeight;
           const drawH = Math.round(plat.w * (pch / pcw));
           ctx.drawImage(entry.img, entry.idx * pcw, 0, pcw, pch, plat.x - 10, plat.y - 6, plat.w + 20, Math.min(118, drawH + 16));
+        }
+      }
+
+      // Interactive Bending Terrain (Earth Nodes, Raised Pillars, Rock Walls, Air Updrafts)
+      const interImg = assets.get(assets.atlas.backgrounds.terrain_interactive);
+      if (interImg) {
+        const ic = interImg.naturalHeight;
+        for (const node of this.interactiveNodes) {
+          if (node.x < viewLeft - 120 || node.x > viewRight + 120) continue;
+          if (node.type === "earth_node") {
+            if (!node.raised) {
+              ctx.drawImage(interImg, 0 * ic, 0, ic, ic, node.x - 64, node.y - 66, 128, 72);
+            } else {
+              ctx.drawImage(interImg, 1 * ic, 0, ic, ic, node.x - 58, node.y - 128, 116, 134);
+            }
+          } else if (node.type === "earth_rock_wall" && !node.broken) {
+            ctx.drawImage(interImg, 2 * ic, 0, ic, ic, node.x - 74, node.y - 118, 148, 124);
+          } else if (node.type === "air_updraft") {
+            const bob = Math.sin(Date.now() * 0.008) * 5;
+            ctx.drawImage(interImg, 3 * ic, 0, ic, ic, node.x - 54, node.y - 134 + bob, 108, 140);
+          }
         }
       }
 
@@ -840,6 +993,21 @@
       }
 
       const propsImg = assets.get(assets.atlas.backgrounds.props);
+      // Air Updrafts: launch player upward & refresh jumps!
+      for (const node of this.interactiveNodes) {
+        if (node.type === "air_updraft") {
+          if (Math.abs(player.x - node.x) < 52 && player.y >= node.y - 160 && player.y <= node.y + 18) {
+            if (player.vy > -520) {
+              player.vy = -680;
+              player.onGround = false;
+              player.jumpsLeft = 2;
+              window.GameAudio.sfx("air_slash");
+              game.particles.spawnVfx("air_rings", node.x, node.y - 42, 1, 0.9, 18);
+            }
+          }
+        }
+      }
+
       for (const sh of this.shrines) {
         if (sh.x < viewLeft || sh.x > viewRight) continue;
         if (propsImg) {
