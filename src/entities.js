@@ -974,7 +974,7 @@
           game.particles.floatText(
             this.x,
             this.y - 108,
-            this.isAvatarState ? "Rồng Lửa Cầu Vồng!" : "Hỏa Long Liệt Trảm!",
+            this.isAvatarState ? "Hỏa Long Thế Thần!" : "Hỏa Long Liệt Trảm!",
             "#fb923c",
             20
           );
@@ -986,9 +986,9 @@
               accelX: this.facing * 360,
               syncToLife: true,
               facing: this.facing,
-              vfx: this.isAvatarState ? "rainbow_dragon_fire" : "fire_stream",
-              scale: this.isAvatarState ? 1.42 : 1.28,
-              radius: 52,
+              vfx: "fire_stream",
+              scale: this.isAvatarState ? 1.46 : 1.28,
+              radius: 54,
               damage: Math.round(34 * dmgMul),
               pierce: this.isAvatarState ? 8 : 5,
               life: 0.95,
@@ -997,6 +997,27 @@
               breaksGuard: this.isAvatarState,
             })
           );
+          if (this.isAvatarState) {
+            game.projectiles.push(
+              new BendingProjectile({
+                x: this.x + this.facing * 48,
+                y: this.y - 58,
+                vx: this.facing * 540,
+                syncToLife: true,
+                facing: this.facing,
+                vfx: "fire_tornado_vfx",
+                scale: 1.32,
+                radius: 54,
+                damage: 26,
+                pierce: 99,
+                multiHitInterval: 0.16,
+                life: 0.95,
+                element: "fire",
+                burn: true,
+                breaksGuard: true,
+              })
+            );
+          }
         }
       }
       return true;
@@ -1146,22 +1167,23 @@
           e.takeDamage(45, dir * 360, -280, "avatar", true, game);
         }
       }
-      // Launch bidirectional elemental Energybending + Rainbow Dragon waves!
+      // Launch bidirectional pure elemental waves (Air + Water + Fire)!
       [-1, 1].forEach((dir) => {
         game.projectiles.push(
           new BendingProjectile({
             x: this.x + dir * 40,
             y: this.y - 56,
-            vx: dir * 540,
+            vx: dir * 560,
+            syncToLife: true,
             facing: dir,
-            vfx: "energybending_orb",
-            scale: 1.35,
-            radius: 62,
+            vfx: "air_gust",
+            scale: 1.32,
+            radius: 58,
             damage: 28,
             pierce: 99,
             multiHitInterval: 0.22,
-            life: 1.45,
-            element: "avatar",
+            life: 1.15,
+            element: "air",
             breaksGuard: true,
           })
         );
@@ -1169,16 +1191,17 @@
       game.projectiles.push(
         new BendingProjectile({
           x: this.x + this.facing * 64,
-          y: this.y - 72,
-          vx: this.facing * 480,
+          y: this.y - 58,
+          vx: this.facing * 520,
+          syncToLife: true,
           facing: this.facing,
-          vfx: "rainbow_dragon_fire",
-          scale: 1.25,
+          vfx: "fire_stream",
+          scale: 1.38,
           radius: 56,
           damage: 34,
           pierce: 99,
-          multiHitInterval: 0.24,
-          life: 1.3,
+          multiHitInterval: 0.22,
+          life: 1.1,
           element: "fire",
           breaksGuard: true,
           burn: true,
