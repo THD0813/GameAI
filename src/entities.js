@@ -1230,25 +1230,21 @@
       ctx.ellipse(this.x, this.y - 2, 34, 9, 0, 0, Math.PI * 2);
       ctx.fill();
       if (this.isAvatarState) {
-        // Iconic 4-Elemental Orbiting Ring (Air, Water, Earth, Fire) around Aang!
-        const tNow = performance.now() * 0.004;
-        const ringCols = ["#bae6fd", "#38bdf8", "#a3e635", "#fb923c"];
-        ctx.save();
-        ctx.strokeStyle = "rgba(103, 232, 249, 0.45)";
-        ctx.lineWidth = 2.5;
-        ctx.beginPath();
-        ctx.ellipse(this.x, this.y - 68, 68, 22, -0.18, 0, Math.PI * 2);
-        ctx.stroke();
-        for (let i = 0; i < 4; i++) {
-          const a = tNow + (i * Math.PI) / 2;
-          const ox = this.x + Math.cos(a) * 68;
-          const oy = this.y - 68 + Math.sin(a) * 22 - Math.cos(a) * 10;
-          ctx.fillStyle = ringCols[i];
-          ctx.beginPath();
-          ctx.arc(ox, oy, 7, 0, Math.PI * 2);
-          ctx.fill();
-        }
-        ctx.restore();
+        // Iconic 4-Elemental Sphere (Air, Water, Earth, Fire) swirling around Aang!
+        const tNow = performance.now();
+        const ringFrame = Math.floor((tNow * 0.01) % 4);
+        const ringRot = (tNow * 0.0018) % (Math.PI * 2);
+        window.AssetStore.drawVfx(
+          ctx,
+          "avatar_elemental_ring",
+          ringFrame,
+          this.x,
+          this.y - 62,
+          1,
+          1.05,
+          ringRot,
+          0.92
+        );
       }
       ctx.restore();
 

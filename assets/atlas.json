@@ -1962,6 +1962,15 @@
       "crystal_spikes": 3
     }
   },
+  "vfx_avatar_ring": {
+    "path": "assets/vfx/vfx_avatar_ring_sheet.png",
+    "frameW": 160,
+    "frameH": 160,
+    "frames": 4,
+    "rows": {
+      "avatar_elemental_ring": 0
+    }
+  },
   "vfx_impacts": {
     "path": "assets/vfx/vfx_impacts_sheet.png",
     "frameW": 160,

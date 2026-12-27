@@ -1874,6 +1874,15 @@ window.AVATAR_ATLAS = {
       "crystal_spikes": 3
     }
   },
+  "vfx_avatar_ring": {
+    "path": "assets/webp/vfx/vfx_avatar_ring_sheet.webp",
+    "frameW": 160,
+    "frameH": 160,
+    "frames": 4,
+    "rows": {
+      "avatar_elemental_ring": 0
+    }
+  },
   "backgrounds": {
     "vista": "assets/webp/backgrounds/bg_00_anime_vista.webp",
     "s1_village": "assets/webp/backgrounds/bg_stage1_village.webp",

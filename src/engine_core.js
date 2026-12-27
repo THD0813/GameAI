@@ -49,7 +49,7 @@
               if (onProgress) onProgress(done, total);
               resolve();
             };
-            const rawUrl = uris[relPath] || (relPath + "?v=20261227h");
+            const rawUrl = uris[relPath] || (relPath + "?v=20261227i");
             img.src = rawUrl;
           })
       );
@@ -66,7 +66,7 @@
       paths.add(this.atlas.vfx.path);
       if (this.atlas.vfx_extra) paths.add(this.atlas.vfx_extra.path);
       if (this.atlas.vfx_impacts) paths.add(this.atlas.vfx_impacts.path);
-      ["vfx_air", "vfx_water", "vfx_earth", "vfx_fire"].forEach((vk) => {
+      ["vfx_air", "vfx_water", "vfx_earth", "vfx_fire", "vfx_avatar_ring"].forEach((vk) => {
         if (this.atlas[vk]) paths.add(this.atlas[vk].path);
       });
       ["platforms", "platforms_extra", "props", "tiles"].forEach((k) => {
@@ -193,7 +193,7 @@
 
     drawVfx(ctx, vfxName, frameIdx, x, y, facing = 1, scale = 1.0, rotation = 0, alpha = 1.0) {
       let vfxMeta = this.atlas.vfx;
-      for (const vk of ["vfx_air", "vfx_water", "vfx_earth", "vfx_fire", "vfx_extra", "vfx_impacts"]) {
+      for (const vk of ["vfx_air", "vfx_water", "vfx_earth", "vfx_fire", "vfx_extra", "vfx_impacts", "vfx_avatar_ring"]) {
         if (this.atlas[vk] && this.atlas[vk].rows && vfxName in this.atlas[vk].rows) {
           vfxMeta = this.atlas[vk];
           break;
