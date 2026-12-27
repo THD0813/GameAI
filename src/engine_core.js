@@ -210,10 +210,10 @@
       ctx.globalAlpha = alpha;
       ctx.drawImage(
         img,
-        col * vfxMeta.frameW,
-        row * vfxMeta.frameH,
-        vfxMeta.frameW,
-        vfxMeta.frameH,
+        col * vfxMeta.frameW + 2,
+        row * vfxMeta.frameH + 2,
+        vfxMeta.frameW - 4,
+        vfxMeta.frameH - 4,
         -vfxMeta.frameW * 0.5,
         -vfxMeta.frameH * 0.5,
         vfxMeta.frameW,
