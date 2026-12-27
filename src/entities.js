@@ -1196,6 +1196,50 @@
           this.bossWaveVfx = "zuko_twin_wave";
           this.enrageText = "COMBUSTION MAN — HỎA NHÃN LIÊN NỔ (PHASE 2)!";
         }
+
+        // Assign flexible combat archetype + element-accurate move names per boss
+        const styleMap = {
+          zuko_boss: "agile",
+          azula_boss: "agile",
+          jet_boss: "agile",
+          piandao_boss: "agile",
+          bumi_boss: "heavy",
+          the_boulder_boss: "heavy",
+          huu_swamp_boss: "heavy",
+          warden_boss: "heavy",
+          gyatso_boss: "aerial",
+          yangchen_boss: "aerial",
+          wan_shi_tong_boss: "aerial",
+          ran_shaw_dragon_boss: "aerial",
+          koh_boss: "aerial",
+          unagi_boss: "aerial",
+          sea_serpent_boss: "aerial",
+        };
+        this.bossStyle = styleMap[kind] || "zoner";
+
+        const moveLabels = {
+          bumi_boss: ["Thổ Thạch Trảm!", "Địa Chấn Cước!", "Phi Thạch Liên Hoàn!"],
+          the_boulder_boss: ["Thiết Quyền!", "Chấn Địa Cước!", "Ném Tảng Đá!"],
+          huu_swamp_boss: ["Dây Leo Quất!", "Đầm Lầy Dậm!", "Gai Linh Hồn!"],
+          long_feng_boss: ["Pha Lê Trảm!", "Dai Li Liên Cước!", "Mưa Pha Lê!"],
+          gyatso_boss: ["Phong Trảm!", "Cuồng Phong Cước!", "Lốc Xoáy Khí Tộc!"],
+          yangchen_boss: ["Thế Thần Trảm!", "Tứ Đại Liên Cước!", "Bão Tố Nguyên Tố!"],
+          pakku_boss: ["Băng Nhận Trảm!", "Thủy Triều Cước!", "Băng Tiễn Liên Hoàn!"],
+          hama_boss: ["Huyết Thủy Trảm!", "Ám Ảnh Cước!", "Huyết Lôi Trăng Tròn!"],
+          unagi_boss: ["Thủy Quái Vồ!", "Đuôi Sóng Thần!", "Phun Thủy Tiễn!"],
+          sea_serpent_boss: ["Mãng Xà Táp!", "Sóng Cuộn!", "Thủy Long Kích!"],
+          azula_boss: ["Hỏa Lam Trảm!", "Lôi Vũ Cước!", "Thiên Lôi Kích!"],
+          ozai_boss: ["Phượng Hoàng Trảm!", "Thiên Hỏa Cước!", "Lôi Điện Sao Chổi!"],
+          jet_boss: ["Song Kiếm Móc!", "Liên Hoàn Cước!", "Kiếm Khí Xuyên Tâm!"],
+          piandao_boss: ["Bạch Liên Kiếm!", "Tật Phong Bộ!", "Vạn Kiếm Quy Tông!"],
+          wan_shi_tong_boss: ["Trảo Thần Tước!", "Cuồng Dực Kích!", "Lông Vũ Bóng Tối!"],
+          koh_boss: ["Đoạt Diện Trảo!", "Linh Ảnh Kích!", "Ma Lôi Cổ Thụ!"],
+          combustion_man_boss: ["Thiết Quyền!", "Càn Quét!", "Hỏa Nhãn Bùng Nổ!"],
+        };
+        this.bossMoves = moveLabels[kind] || ["Song Viêm Đao!", "Hỏa Vũ Cước!", "Hỏa Long Đạn!"];
+        this.bossMoveCd = 0;
+        this.bossComboLeft = 0;
+        this.bossTargetY = 0;
       }
 
       this.hp = this.maxHp;
@@ -1416,27 +1460,68 @@
       }
     }
 
+    _spawnAimedBossProj(game, player, vfx, speed, damage, spreadAngle = 0, scale = 1.05, life = 2.0) {
+      const sx = this.x + this.facing * 48;
+      const sy = this.y - 62;
+      const tx = player.x;
+      const ty = player.y - 54;
+      const baseAng = Math.atan2(ty - sy, tx - sx) + spreadAngle;
+      const vx = Math.cos(baseAng) * speed;
+      const vy = Math.sin(baseAng) * speed;
+      game.projectiles.push(
+        new BendingProjectile({
+          x: sx,
+          y: sy,
+          vx,
+          vy,
+          facing: vx >= 0 ? 1 : -1,
+          vfx,
+          scale,
+          radius: 32,
+          damage,
+          team: "enemy",
+          life,
+        })
+      );
+    }
+
     updateBossAI(dt, player, game) {
       // Phase 2 Enrage Trigger at 50% HP!
       if (!this.phase2 && this.hp <= this.maxHp * 0.5) {
         this.phase2 = true;
         this.state = "enrage";
-        this.stateTimer = 1.25;
-        this.invulnBoss = 1.25;
+        this.stateTimer = 1.15;
+        this.invulnBoss = 1.15;
         this.chillTimer = 0;
+        this.bossComboLeft = 0;
         window.GameAudio.sfx("fire_blast");
         game.camera.shake(15, 0.55);
-        game.particles.burst(this.x, this.y - 60, this.kind === "azula_boss" ? "#38bdf8" : this.kind === "bumi_boss" ? "#a3e635" : "#f97316", 38, 320, 6.0, -50);
-        game.particles.floatText(this.x, this.y - 130, this.enrageText || "CUỒNG VIÊM (PHASE 2)!", this.kind === "azula_boss" ? "#67e8f9" : "#fb923c", 24);
+        game.particles.burst(
+          this.x,
+          this.y - 60,
+          this.kind === "azula_boss" ? "#38bdf8" : this.kind === "bumi_boss" ? "#a3e635" : "#f97316",
+          38,
+          320,
+          6.0,
+          -50
+        );
+        game.particles.floatText(
+          this.x,
+          this.y - 130,
+          this.enrageText || "CUỒNG VIÊM (PHASE 2)!",
+          this.kind === "azula_boss" ? "#67e8f9" : "#fb923c",
+          24
+        );
       }
 
       if (this.invulnBoss > 0) this.invulnBoss -= dt;
+      if (this.bossMoveCd > 0) this.bossMoveCd -= dt;
 
       if (this.state === "enrage") {
         this.stateTimer -= dt;
         this.vx = 0;
         this.anim = "enrage";
-        this.animFrame = (this.animFrame + dt * 14) % 8;
+        this.animFrame = (this.animFrame + dt * 14) % 4;
         if (this.stateTimer <= 0) {
           [-1, 1].forEach((dir) => {
             game.projectiles.push(
@@ -1456,7 +1541,7 @@
             );
           });
           this.state = "chase";
-          this.cdTimer = 0.6;
+          this.cdTimer = 0.45;
         }
         return;
       }
@@ -1470,108 +1555,225 @@
         return;
       }
 
+      // Active Dash / Backstep Evade / Leap Intercept state
+      if (this.state === "dash") {
+        this.stateTimer -= dt;
+        this.anim = "rush";
+        this.animFrame = (this.animFrame + dt * 16) % 4;
+        if (Math.random() < 0.55) {
+          this.afterimages.push({ x: this.x, y: this.y, facing: this.facing, anim: this.anim, frame: this.animFrame, life: 0.16 });
+        }
+        if (this.stateTimer <= 0) {
+          this.vx *= 0.5;
+          this.state = "chase";
+          // Zoner fires a quick counter-shot right out of a backstep!
+          if (this.bossStyle === "zoner" && this.cdTimer <= 0.25) {
+            this.facing = player.x >= this.x ? 1 : -1;
+            this._spawnAimedBossProj(game, player, this.bossProjVfx || "enemy_fireball", 460, 18, 0, 1.0, 1.8);
+            this.cdTimer = 0.65;
+          }
+        }
+        return;
+      }
+
       if (this.state === "attack") {
         this.stateTimer -= dt;
-        const dur = this.atkDuration || 0.65;
+        const dur = this.atkDuration || 0.62;
         const prog = Math.max(0, Math.min(1, 1 - this.stateTimer / dur));
-        this.animFrame = Math.min(3, Math.floor(prog * 4));
+        // Skip static frame 0 so windup is immediately expressive (1 -> 2 -> 3)
+        this.animFrame = Math.min(3, 1 + Math.floor(prog * 3));
 
-        if (!this.attackTriggered && prog >= 0.44) {
+        if (!this.attackTriggered && prog >= 0.42) {
           this.attackTriggered = true;
           this.telegraphText = "";
           const dx = (player.x - this.x) * this.facing;
           const dy = Math.abs(player.y - this.y);
 
           if (this.anim === "fire_daggers") {
-            this.vx = this.facing * 320;
+            this.vx = this.facing * (this.bossStyle === "agile" ? 410 : 320);
             window.GameAudio.sfx("fire_blast");
-            if (dx >= -25 && dx <= 125 && dy < 86) {
-              player.takeDamage(this.phase2 ? 26 : 20, this.facing * 270, -160, game);
+            this.afterimages.push({ x: this.x, y: this.y, facing: this.facing, anim: this.anim, frame: 2, life: 0.18 });
+            if (dx >= -25 && dx <= 135 && dy < 88) {
+              player.takeDamage(this.phase2 ? 24 : 18, this.facing * 270, -160, game);
             }
-            if (this.phase2) {
+            if (this.phase2 || this.bossStyle === "heavy") {
               game.projectiles.push(
                 new BendingProjectile({
                   x: this.x + this.facing * 56,
                   y: this.y - 58,
-                  vx: this.facing * 485,
+                  vx: this.facing * 490,
                   facing: this.facing,
                   vfx: this.bossWaveVfx || "zuko_twin_wave",
                   scale: 1.15,
                   radius: 44,
-                  damage: 22,
+                  damage: 20,
                   team: "enemy",
                   life: 1.4,
                 })
               );
             }
           } else if (this.anim === "blaze_kick") {
-            this.vx = this.facing * 350;
-            this.vy = -240;
+            const pDir = player.x >= this.x ? 1 : -1;
+            this.facing = pDir;
+            this.vx = pDir * (this.bossStyle === "aerial" ? 460 : 370);
+            this.vy = player.y < this.y - 75 ? -440 : -260;
             window.GameAudio.sfx("fire_blast");
-            if (dx >= -30 && dx <= 135 && dy < 95) {
-              player.takeDamage(24, this.facing * 340, -240, game);
+            this.afterimages.push({ x: this.x, y: this.y, facing: this.facing, anim: this.anim, frame: 2, life: 0.2 });
+
+            if (this.bossStyle === "heavy") {
+              // Heavy ground slam shockwave in both directions!
+              game.camera.shake(9, 0.25);
+              [-1, 1].forEach((dir) => {
+                game.projectiles.push(
+                  new BendingProjectile({
+                    x: this.x + dir * 32,
+                    y: this.y - 34,
+                    vx: dir * 390,
+                    facing: dir,
+                    vfx: this.bossWaveVfx || "earth_boulder",
+                    scale: 1.05,
+                    radius: 36,
+                    damage: 19,
+                    team: "enemy",
+                    life: 1.25,
+                  })
+                );
+              });
+            }
+            if (dx >= -30 && dx <= 145 && dy < 105) {
+              player.takeDamage(23, pDir * 340, -240, game);
             }
           } else if (this.anim === "dragon_volley") {
             window.GameAudio.sfx("fire_blast");
-            const spreads = this.phase2 ? [-85, 0, 75] : [-35, 25];
-            spreads.forEach((vyVal) => {
-              game.projectiles.push(
-                new BendingProjectile({
-                  x: this.x + this.facing * 52,
-                  y: this.y - 60,
-                  vx: this.facing * (this.phase2 ? 495 : 430),
-                  vy: vyVal,
-                  facing: this.facing,
-                  vfx: this.bossProjVfx || "enemy_fireball",
-                  scale: 1.05,
-                  radius: 32,
-                  damage: this.kind === "azula_boss" ? 22 : 18,
-                  team: "enemy",
-                  life: 2.0,
-                })
-              );
+            const dmg = this.kind === "azula_boss" || this.kind === "ozai_boss" ? 21 : 17;
+            const spd = this.phase2 ? 500 : 435;
+            const spreads = this.phase2 ? [-0.22, 0, 0.22] : [-0.11, 0.11];
+            spreads.forEach((ang) => {
+              this._spawnAimedBossProj(game, player, this.bossProjVfx || "enemy_fireball", spd, dmg, ang, 1.05, 2.0);
             });
+            // Zoner / Aerial Phase 2: bonus sky drop over player!
+            if (this.phase2 && (this.bossStyle === "zoner" || this.bossStyle === "aerial")) {
+              [-95, 95].forEach((ox) => {
+                game.projectiles.push(
+                  new BendingProjectile({
+                    x: Math.max(80, Math.min(game.world.width - 80, player.x + ox)),
+                    y: Math.max(60, player.y - 340),
+                    vx: 0,
+                    vy: 420,
+                    facing: this.facing,
+                    vfx: this.bossProjVfx || "enemy_fireball",
+                    scale: 0.95,
+                    radius: 28,
+                    damage: 16,
+                    team: "enemy",
+                    life: 1.35,
+                  })
+                );
+              });
+            }
           }
         }
 
-        this.vx *= 0.9;
+        this.vx *= 0.92;
         if (this.stateTimer <= 0) {
+          // Agile & Phase 2 bosses can chain 2 attacks back-to-back!
+          if (this.bossComboLeft > 0) {
+            this.bossComboLeft -= 1;
+            this.facing = player.x >= this.x ? 1 : -1;
+            const nextMove = this.anim === "fire_daggers" ? "blaze_kick" : "dragon_volley";
+            const label = nextMove === "blaze_kick" ? this.bossMoves[1] : this.bossMoves[2];
+            this.startAttack(nextMove, 0.52, label);
+            return;
+          }
           this.state = "chase";
-          this.cdTimer = this.phase2 ? 0.65 : 1.05;
+          const baseCd = this.atkCooldown || 0.95;
+          this.cdTimer = (this.phase2 ? baseCd * 0.58 : baseCd * 0.82) + Math.random() * 0.25;
         }
         return;
       }
 
-      // Boss Chase & Pattern Selection
+      // Reactive Chase, Spacing, Anti-Air & Dash Decisions
       const dx = player.x - this.x;
       const absDx = Math.abs(dx);
+      const dyAbove = this.y - player.y; // > 0 when Aang is higher than boss
       this.facing = dx >= 0 ? 1 : -1;
 
-      if (this.cdTimer <= 0) {
-        const p = this.patternIdx++ % 3;
-        if (absDx > 230 || p === 2) {
-          this.startAttack("dragon_volley", this.phase2 ? 0.56 : 0.68, "Hỏa Long Đạn!");
+      // 1. Evasive Backstep or Sidestep Dash when on cooldown & player crowds in
+      if (this.bossMoveCd <= 0 && this.onGround) {
+        if (this.bossStyle === "zoner" && absDx < 130 && this.cdTimer > 0.2) {
+          this.state = "dash";
+          this.stateTimer = 0.26;
+          this.vx = -this.facing * 430;
+          this.vy = -210;
+          this.onGround = false;
+          this.bossMoveCd = 1.6;
           return;
-        } else if (p === 0) {
-          this.startAttack("fire_daggers", this.phase2 ? 0.54 : 0.64, "Song Viêm Đao!");
+        }
+        if (this.bossStyle === "agile" && absDx > 290 && Math.random() < 0.65) {
+          this.state = "dash";
+          this.stateTimer = 0.28;
+          this.vx = this.facing * 520;
+          this.bossMoveCd = 1.5;
           return;
-        } else {
-          this.startAttack("blaze_kick", 0.6, "Hỏa Vũ Cước!");
-          return;
+        }
+        if (dyAbove > 95 && absDx < 220 && (this.bossStyle === "agile" || this.bossStyle === "aerial")) {
+          // Jump to intercept airborne Aang!
+          this.vy = -540;
+          this.vx = this.facing * 260;
+          this.onGround = false;
+          this.bossMoveCd = 1.8;
         }
       }
 
-      if (absDx > 95) {
-        this.vx = this.facing * (this.phase2 ? this.speed * 1.25 : this.speed * 1.08);
-        this.anim = "rush";
-        this.animFrame = (this.animFrame + dt * 15) % 8;
-        if (this.phase2 && Math.random() < 0.32) {
-          this.afterimages.push({ x: this.x, y: this.y, facing: this.facing, anim: this.anim, frame: this.animFrame, life: 0.16 });
+      // 2. Attack Selection based on distance, height, and archetype
+      if (this.cdTimer <= 0) {
+        const canChain = (this.phase2 || this.bossStyle === "agile") && Math.random() < (this.phase2 ? 0.55 : 0.3);
+        this.bossComboLeft = canChain ? 1 : 0;
+
+        if (dyAbove > 110 || absDx > 245) {
+          // Anti-air or long-range aimed volley
+          this.startAttack("dragon_volley", this.phase2 ? 0.52 : 0.64, this.bossMoves[2]);
+          return;
         }
+        if (absDx > 135 && this.bossStyle !== "zoner") {
+          // Gap-closing lunge / swoop / slam
+          this.startAttack("blaze_kick", this.phase2 ? 0.54 : 0.62, this.bossMoves[1]);
+          return;
+        }
+        const roll = Math.random();
+        if (this.bossStyle === "zoner" && roll < 0.65) {
+          this.startAttack("dragon_volley", this.phase2 ? 0.52 : 0.62, this.bossMoves[2]);
+        } else if (roll < 0.52) {
+          this.startAttack("fire_daggers", this.phase2 ? 0.5 : 0.58, this.bossMoves[0]);
+        } else {
+          this.startAttack("blaze_kick", this.phase2 ? 0.52 : 0.6, this.bossMoves[1]);
+        }
+        return;
+      }
+
+      // 3. Fluid Positioning while on Cooldown (never freeze awkwardly!)
+      const idealMin = this.bossStyle === "zoner" ? 210 : this.bossStyle === "aerial" ? 150 : 95;
+      const idealMax = this.bossStyle === "zoner" ? 320 : 185;
+      const moveSpd = this.phase2 ? this.speed * 1.26 : this.speed * 1.1;
+
+      if (absDx > idealMax) {
+        this.vx = this.facing * moveSpd;
+        this.anim = "rush";
+        this.animFrame = (this.animFrame + dt * 15) % 4;
+        if (this.phase2 && Math.random() < 0.25) {
+          this.afterimages.push({ x: this.x, y: this.y, facing: this.facing, anim: this.anim, frame: this.animFrame, life: 0.14 });
+        }
+      } else if (absDx < idealMin && this.bossStyle === "zoner") {
+        // Zoner backs away while facing Aang
+        this.vx = -this.facing * moveSpd * 0.78;
+        this.anim = "rush";
+        this.animFrame = (this.animFrame + dt * 12) % 4;
       } else {
-        this.vx = 0;
+        // Subtle pacing instead of dead-still freeze
+        const sway = Math.sin(this.animClock * 3.1) > 0 ? 1 : -1;
+        this.vx = sway * moveSpd * 0.22;
         this.anim = "idle";
-        this.animFrame = (this.animFrame + dt * 10) % 8;
+        this.animFrame = (this.animFrame + dt * 10) % 4;
       }
     }
 
