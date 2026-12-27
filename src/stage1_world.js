@@ -504,10 +504,14 @@
       this.archetype = arch;
 
       if (arch === "water_ice") {
-        // Broken ice floes & 2 icy water chasms with Ice Bridges + updrafts
+        // Immediate opening ice chasm + glacier shelf + second chasm with Ice Bridges
         this.segments = [
-          { startX: 0, endX: 700, y: midY, yEnd: midY, style: gStyle },
-          { startX: 700, endX: 2120, y: midY, yEnd: midY, style: gStyle },
+          { startX: 0, endX: 360, y: midY, yEnd: midY, style: gStyle },
+          { startX: 360, endX: 600, y: 820, yEnd: 820, style: gStyle, gap: true },
+          { startX: 600, endX: 820, y: midY - 12, yEnd: midY - 52, style: gStyle },
+          { startX: 820, endX: 1200, y: midY - 52, yEnd: midY - 52, style: gStyle },
+          { startX: 1200, endX: 1420, y: midY - 52, yEnd: midY, style: gStyle },
+          { startX: 1420, endX: 2120, y: midY, yEnd: midY, style: gStyle },
           { startX: 2120, endX: 2380, y: 820, yEnd: 820, style: gStyle, gap: true },
           { startX: 2380, endX: 2860, y: midY - 48, yEnd: midY - 48, style: gStyle },
           { startX: 2860, endX: 3120, y: 820, yEnd: 820, style: gStyle, gap: true },
@@ -517,14 +521,16 @@
           { startX: 5260, endX: w, y: midY - 6, yEnd: midY - 6, style: endStyle },
         ];
         this.bridges = [
+          { x: 350, y: midY - 10, w: 260, bridgeIdx: 0 },
           { x: 2110, y: midY - 24, w: 280, bridgeIdx: 0 },
           { x: 2850, y: midY - 48, w: 280, bridgeIdx: 0 },
         ];
         this.platforms = [
+          { x: 350, y: midY - 10, w: 260, style: gStyle, isBridge: true },
           { x: 2110, y: midY - 24, w: 280, style: gStyle, isBridge: true },
           { x: 2850, y: midY - 48, w: 280, style: gStyle, isBridge: true },
-          { x: 480, y: midY - 122, w: 210, style: gStyle },
-          { x: 1120, y: midY - 134, w: 230, style: gStyle },
+          { x: 640, y: midY - 156, w: 210, style: gStyle },
+          { x: 1120, y: midY - 160, w: 230, style: gStyle },
           { x: 1680, y: midY - 150, w: 220, style: gStyle },
           { x: 2500, y: midY - 178, w: 230, style: gStyle },
           { x: 3620, y: midY - 128, w: 230, style: endStyle },
@@ -534,17 +540,22 @@
           { x: bossTrigger + 760, y: midY - 144, w: 230, style: endStyle },
         ];
         this.interactiveNodes = [
+          { type: "air_updraft", x: 310, y: midY },
+          { type: "earth_node", x: 960, y: midY - 52, raised: false, style: gStyle },
           { type: "air_updraft", x: 2050, y: midY },
           { type: "earth_rock_wall", x: 2660, y: midY - 48, hp: 2, broken: false, drop: "heal" },
           { type: "earth_node", x: 3940, y: midY, raised: false, style: endStyle },
           { type: "earth_node", x: bossTrigger + 470, y: midY - 6, raised: false, style: endStyle },
         ];
       } else if (arch === "air_temple") {
-        // High temple spires separated by deep cloud chasms + 3 air updrafts + stone bridges
+        // Immediate temple cloud chasm + stone arch bridge + high courtyard spires
         const spireY = midY - 76;
         this.segments = [
-          { startX: 0, endX: 720, y: midY, yEnd: midY, style: gStyle },
-          { startX: 720, endX: 2140, y: midY, yEnd: midY, style: gStyle },
+          { startX: 0, endX: 380, y: midY, yEnd: midY, style: gStyle },
+          { startX: 380, endX: 620, y: 820, yEnd: 820, style: gStyle, gap: true },
+          { startX: 620, endX: 1120, y: midY - 56, yEnd: midY - 56, style: gStyle },
+          { startX: 1120, endX: 1360, y: midY - 56, yEnd: midY, style: gStyle },
+          { startX: 1360, endX: 2140, y: midY, yEnd: midY, style: gStyle },
           { startX: 2140, endX: 2440, y: 820, yEnd: 820, style: gStyle, gap: true },
           { startX: 2440, endX: 2860, y: spireY, yEnd: spireY, style: gStyle },
           { startX: 2860, endX: 3180, y: 820, yEnd: 820, style: gStyle, gap: true },
@@ -554,15 +565,17 @@
           { startX: 5300, endX: w, y: midY - 6, yEnd: midY - 6, style: endStyle },
         ];
         this.bridges = [
+          { x: 370, y: midY - 24, w: 260, bridgeIdx: 2 },
           { x: 2130, y: midY - 34, w: 320, bridgeIdx: 2 },
           { x: 4710, y: midY - 26, w: 320, bridgeIdx: 2 },
         ];
         this.platforms = [
+          { x: 370, y: midY - 24, w: 260, style: gStyle, isBridge: true },
           { x: 2130, y: midY - 34, w: 320, style: gStyle, isBridge: true },
           { x: 4710, y: midY - 26, w: 320, style: endStyle, isBridge: true },
           { x: 2880, y: spireY - 20, w: 260, style: gStyle },
-          { x: 520, y: midY - 134, w: 210, style: gStyle },
-          { x: 1120, y: midY - 148, w: 220, style: gStyle },
+          { x: 700, y: midY - 178, w: 210, style: gStyle },
+          { x: 1120, y: midY - 154, w: 220, style: gStyle },
           { x: 1680, y: midY - 168, w: 220, style: gStyle },
           { x: 2540, y: spireY - 144, w: 230, style: gStyle },
           { x: 3640, y: midY - 142, w: 230, style: endStyle },
@@ -571,6 +584,7 @@
           { x: bossTrigger + 760, y: midY - 150, w: 230, style: endStyle },
         ];
         this.interactiveNodes = [
+          { type: "air_updraft", x: 320, y: midY },
           { type: "air_updraft", x: 2060, y: midY },
           { type: "air_updraft", x: 2810, y: spireY },
           { type: "earth_rock_wall", x: 2620, y: spireY, hp: 2, broken: false, drop: "heal" },
@@ -578,11 +592,15 @@
           { type: "earth_node", x: bossTrigger + 470, y: midY - 6, raised: false, style: endStyle },
         ];
       } else if (arch === "fire_ship") {
-        // Multi-deck iron ship/prison catwalks + boiling chasms + iron bridges
+        // Immediate iron ramp up to upper steel deck + boiling chasm + catwalk bridge
         const deckY = midY - 58;
         this.segments = [
-          { startX: 0, endX: 740, y: midY, yEnd: midY, style: gStyle },
-          { startX: 740, endX: 2140, y: midY, yEnd: midY, style: gStyle },
+          { startX: 0, endX: 340, y: midY, yEnd: midY, style: gStyle },
+          { startX: 340, endX: 560, y: midY, yEnd: deckY, style: gStyle },
+          { startX: 560, endX: 980, y: deckY, yEnd: deckY, style: gStyle },
+          { startX: 980, endX: 1200, y: 820, yEnd: 820, style: gStyle, gap: true },
+          { startX: 1200, endX: 1420, y: deckY, yEnd: midY, style: gStyle },
+          { startX: 1420, endX: 2140, y: midY, yEnd: midY, style: gStyle },
           { startX: 2140, endX: 2400, y: midY, yEnd: deckY, style: gStyle },
           { startX: 2400, endX: 2780, y: deckY, yEnd: deckY, style: gStyle },
           { startX: 2780, endX: 3120, y: 820, yEnd: 820, style: gStyle, gap: true },
@@ -593,14 +611,16 @@
           { startX: 5280, endX: w, y: midY - 6, yEnd: midY - 6, style: endStyle },
         ];
         this.bridges = [
+          { x: 970, y: deckY + 2, w: 240, bridgeIdx: 3 },
           { x: 2770, y: deckY + 2, w: 360, bridgeIdx: 3 },
           { x: 4710, y: midY - 18, w: 280, bridgeIdx: 3 },
         ];
         this.platforms = [
+          { x: 970, y: deckY + 2, w: 240, style: gStyle, isBridge: true },
           { x: 2770, y: deckY + 2, w: 360, style: gStyle, isBridge: true },
           { x: 4710, y: midY - 18, w: 280, style: endStyle, isBridge: true },
-          { x: 480, y: midY - 122, w: 220, style: gStyle },
-          { x: 1080, y: midY - 134, w: 240, style: gStyle },
+          { x: 620, y: deckY - 126, w: 220, style: gStyle },
+          { x: 1180, y: midY - 144, w: 240, style: gStyle },
           { x: 1620, y: midY - 148, w: 240, style: gStyle },
           { x: 2480, y: deckY - 136, w: 240, style: gStyle },
           { x: 3580, y: midY - 128, w: 230, style: endStyle },
@@ -610,17 +630,20 @@
           { x: bossTrigger + 760, y: midY - 142, w: 230, style: endStyle },
         ];
         this.interactiveNodes = [
-          { type: "earth_node", x: 960, y: midY, raised: false, style: gStyle },
+          { type: "earth_node", x: 820, y: deckY, raised: false, style: gStyle },
           { type: "earth_rock_wall", x: 2660, y: deckY, hp: 2, broken: false, drop: "heal" },
           { type: "earth_node", x: 3980, y: midY, raised: false, style: endStyle },
           { type: "air_updraft", x: 4650, y: midY },
           { type: "earth_node", x: bossTrigger + 470, y: midY - 6, raised: false, style: endStyle },
         ];
       } else if (arch === "desert_dunes") {
-        // Rolling sloped sand dunes + sunken library archways
+        // Immediate rolling sloped sand dunes from x=320 onward!
         this.segments = [
-          { startX: 0, endX: 740, y: midY, yEnd: midY, style: gStyle },
-          { startX: 740, endX: 2140, y: midY, yEnd: midY - 24, style: gStyle },
+          { startX: 0, endX: 320, y: midY, yEnd: midY, style: gStyle },
+          { startX: 320, endX: 700, y: midY, yEnd: midY - 68, style: gStyle },
+          { startX: 700, endX: 1100, y: midY - 68, yEnd: midY - 12, style: gStyle },
+          { startX: 1100, endX: 1520, y: midY - 12, yEnd: midY - 56, style: gStyle },
+          { startX: 1520, endX: 2140, y: midY - 56, yEnd: midY - 24, style: gStyle },
           { startX: 2140, endX: 2560, y: midY - 24, yEnd: midY - 82, style: gStyle },
           { startX: 2560, endX: 2940, y: midY - 82, yEnd: midY - 14, style: gStyle },
           { startX: 2940, endX: 3340, y: midY - 14, yEnd: midY, style: gStyle },
@@ -630,8 +653,8 @@
         ];
         this.bridges = [];
         this.platforms = [
-          { x: 500, y: midY - 118, w: 220, style: gStyle },
-          { x: 1120, y: midY - 138, w: 230, style: gStyle },
+          { x: 520, y: midY - 168, w: 220, style: gStyle },
+          { x: 1120, y: midY - 154, w: 230, style: gStyle },
           { x: 1680, y: midY - 154, w: 230, style: gStyle },
           { x: 2480, y: midY - 208, w: 240, style: gStyle },
           { x: 3020, y: midY - 148, w: 220, style: gStyle },
@@ -649,11 +672,14 @@
           { type: "earth_node", x: bossTrigger + 470, y: midY - 6, raised: false, style: endStyle },
         ];
       } else if (arch === "swamp_forest") {
-        // Misty swamp/forest river chasms with wooden rope bridges & canopy platforms
+        // Immediate misty river + wooden rope bridge + raised root bank!
         const bankY = midY - 46;
         this.segments = [
-          { startX: 0, endX: 740, y: midY, yEnd: midY, style: gStyle },
-          { startX: 740, endX: 2140, y: midY, yEnd: midY, style: gStyle },
+          { startX: 0, endX: 360, y: midY, yEnd: midY, style: gStyle },
+          { startX: 360, endX: 620, y: 820, yEnd: 820, style: gStyle, gap: true },
+          { startX: 620, endX: 1120, y: bankY, yEnd: bankY, style: gStyle },
+          { startX: 1120, endX: 1360, y: bankY, yEnd: midY, style: gStyle },
+          { startX: 1360, endX: 2140, y: midY, yEnd: midY, style: gStyle },
           { startX: 2140, endX: 2440, y: 820, yEnd: 820, style: gStyle, gap: true },
           { startX: 2440, endX: 2940, y: bankY, yEnd: bankY, style: gStyle },
           { startX: 2940, endX: 3240, y: 820, yEnd: 820, style: gStyle, gap: true },
@@ -662,14 +688,16 @@
           { startX: 5280, endX: w, y: midY - 6, yEnd: midY - 6, style: endStyle },
         ];
         this.bridges = [
+          { x: 350, y: midY - 18, w: 280, bridgeIdx: 1 },
           { x: 2130, y: midY - 22, w: 320, bridgeIdx: 1 },
           { x: 2930, y: bankY + 2, w: 320, bridgeIdx: 1 },
         ];
         this.platforms = [
+          { x: 350, y: midY - 18, w: 280, style: gStyle, isBridge: true },
           { x: 2130, y: midY - 22, w: 320, style: gStyle, isBridge: true },
           { x: 2930, y: bankY + 2, w: 320, style: gStyle, isBridge: true },
-          { x: 500, y: midY - 122, w: 220, style: gStyle },
-          { x: 1120, y: midY - 134, w: 230, style: gStyle },
+          { x: 700, y: bankY - 128, w: 220, style: gStyle },
+          { x: 1160, y: midY - 142, w: 230, style: gStyle },
           { x: 1680, y: midY - 150, w: 230, style: gStyle },
           { x: 2560, y: bankY - 142, w: 240, style: gStyle },
           { x: 3620, y: midY - 128, w: 230, style: endStyle },
@@ -679,19 +707,22 @@
           { x: bossTrigger + 760, y: midY - 144, w: 230, style: endStyle },
         ];
         this.interactiveNodes = [
-          { type: "earth_node", x: 960, y: midY, raised: false, style: gStyle },
+          { type: "earth_node", x: 960, y: bankY, raised: false, style: gStyle },
           { type: "air_updraft", x: 2500, y: bankY },
           { type: "earth_rock_wall", x: 2780, y: bankY, hp: 2, broken: false, drop: "heal" },
           { type: "earth_node", x: 3960, y: midY, raised: false, style: endStyle },
           { type: "earth_node", x: bossTrigger + 470, y: midY - 6, raised: false, style: endStyle },
         ];
       } else {
-        // earth_cliff & volcano_temple: Stepped terraces, Earth Pillars to climb high ledges, stone/iron bridges
-        const ridgeY = midY - 72;
+        // earth_cliff & volcano_temple: Immediate sloped cliff terrace right at x=340!
+        const ridgeY = midY - 66;
         const bIdx = arch === "volcano_temple" ? 3 : 2;
         this.segments = [
-          { startX: 0, endX: 740, y: midY, yEnd: midY, style: gStyle },
-          { startX: 740, endX: 2140, y: midY, yEnd: midY, style: gStyle },
+          { startX: 0, endX: 340, y: midY, yEnd: midY, style: gStyle },
+          { startX: 340, endX: 580, y: midY, yEnd: ridgeY, style: gStyle },
+          { startX: 580, endX: 1080, y: ridgeY, yEnd: ridgeY, style: gStyle },
+          { startX: 1080, endX: 1340, y: ridgeY, yEnd: midY, style: gStyle },
+          { startX: 1340, endX: 2140, y: midY, yEnd: midY, style: gStyle },
           { startX: 2140, endX: 2420, y: midY, yEnd: ridgeY, style: gStyle },
           { startX: 2420, endX: 2860, y: ridgeY, yEnd: ridgeY, style: gStyle },
           { startX: 2860, endX: 3140, y: 820, yEnd: 820, style: gStyle, gap: true },
@@ -704,8 +735,8 @@
         this.bridges = [{ x: 2852, y: ridgeY + 2, w: 296, bridgeIdx: bIdx }];
         this.platforms = [
           { x: 2852, y: ridgeY + 2, w: 296, style: gStyle, isBridge: true },
-          { x: 520, y: midY - 118, w: 210, style: gStyle },
-          { x: 1080, y: midY - 128, w: 230, style: gStyle },
+          { x: 640, y: ridgeY - 124, w: 210, style: gStyle },
+          { x: 1120, y: midY - 144, w: 230, style: gStyle },
           { x: 1620, y: midY - 146, w: 240, style: gStyle },
           { x: 2240, y: midY - 135, w: 210, style: gStyle },
           { x: 2520, y: ridgeY - 142, w: 230, style: gStyle },
@@ -716,7 +747,7 @@
           { x: bossTrigger + 760, y: midY - 142, w: 230, style: endStyle },
         ];
         this.interactiveNodes = [
-          { type: "earth_node", x: 960, y: midY, raised: false, style: gStyle },
+          { type: "earth_node", x: 840, y: ridgeY, raised: false, style: gStyle },
           { type: "earth_node", x: 2480, y: ridgeY, raised: false, style: gStyle },
           { type: "earth_rock_wall", x: 2740, y: ridgeY, hp: 2, broken: false, drop: "heal" },
           { type: "air_updraft", x: 2810, y: ridgeY },
@@ -1096,6 +1127,31 @@
         ctx.restore();
       }
 
+      // Layer 2.5: Mid-Far landmarks (ice city, aqueducts, fleet, cliff bridges — 0.50x parallax)
+      const midFarImg = assets.get(bgs.bg_layer_midfar);
+      if (midFarImg) {
+        const mfw = midFarImg.naturalWidth;
+        const mfh = Math.round(midFarImg.naturalHeight / 4);
+        const tileW = 1080;
+        const rawScroll = camX * 0.50;
+        const firstIdx = Math.floor(rawScroll / tileW);
+        const offset = rawScroll - firstIdx * tileW;
+        ctx.save();
+        ctx.globalAlpha = isDarkStage ? 0.78 : 0.92;
+        for (let idx = firstIdx, x = -offset; x < 1280; idx++, x += tileW) {
+          ctx.save();
+          if (idx % 2 !== 0) {
+            ctx.translate(x + tileW, 0);
+            ctx.scale(-1, 1);
+            ctx.drawImage(midFarImg, 0, skyRow * mfh + 4, mfw, mfh - 8, 0, 306, tileW + 1, 290);
+          } else {
+            ctx.drawImage(midFarImg, 0, skyRow * mfh + 4, mfw, mfh - 8, x, 306, tileW + 1, 290);
+          }
+          ctx.restore();
+        }
+        ctx.restore();
+      }
+
       // Layer 3: Midground biome structures & banners with transparent sky (0.64x parallax, mirrored seamless tiling)
       const midImg = assets.get(bgs.bg_layer_mid);
       if (midImg) {
@@ -1120,6 +1176,37 @@
         }
         ctx.restore();
       }
+      // Layer 5 helper: Foreground framing silhouettes moving faster than camera (1.22x parallax)
+      this._lastSkyRow = skyRow;
+      this._lastIsDark = isDarkStage;
+    }
+
+    drawForegroundParallax(ctx, camera) {
+      const assets = window.AssetStore;
+      const bgs = assets.atlas.backgrounds;
+      const fgImg = assets.get(bgs.bg_layer_foreground);
+      if (!fgImg) return;
+      const skyRow = this._lastSkyRow ?? 0;
+      const fgw = fgImg.naturalWidth;
+      const fgh = Math.round(fgImg.naturalHeight / 4);
+      const tileW = 1280;
+      const rawScroll = camera.x * 1.22;
+      const firstIdx = Math.floor(rawScroll / tileW);
+      const offset = rawScroll - firstIdx * tileW;
+      ctx.save();
+      ctx.globalAlpha = 0.88;
+      for (let idx = firstIdx, x = -offset; x < 1280; idx++, x += tileW) {
+        ctx.save();
+        if (idx % 2 !== 0) {
+          ctx.translate(x + tileW, 0);
+          ctx.scale(-1, 1);
+          ctx.drawImage(fgImg, 0, skyRow * fgh + 4, fgw, fgh - 6, 0, 565, tileW + 1, 165);
+        } else {
+          ctx.drawImage(fgImg, 0, skyRow * fgh + 4, fgw, fgh - 6, x, 565, tileW + 1, 165);
+        }
+        ctx.restore();
+      }
+      ctx.restore();
     }
 
     drawWorldTerrainAndProps(ctx, camera) {

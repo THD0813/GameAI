@@ -547,6 +547,11 @@
 
       ctx.restore();
 
+      // 2.5 Foreground Parallax Layer (1.22x scroll depth framing at bottom edge)
+      if (this.world.drawForegroundParallax) {
+        this.world.drawForegroundParallax(ctx, this.camera);
+      }
+
       // 3. Weather (skipped on low quality for peak mobile FPS)
       if (this.quality !== "low") {
         this.particles.drawWeatherScreen(ctx, this.player.x >= 4600);
