@@ -90,29 +90,9 @@
         this.y += Math.sin(this.wavePhase) * this.waveAmp * dt * 8;
       }
 
-      // Record flowing ribbon tail points
-      this.trailHistory.unshift({ x: this.x, y: this.y });
-      if (this.trailHistory.length > 8) this.trailHistory.pop();
-
-      // Secondary wake VFX & elemental particles (so bending never looks like a static sliding sprite)
+      // Subtle clean elemental particles behind projectile (no overlapping wake sprite spam!)
       const q = (game && game.quality) || "medium";
-      this.wakeTimer += dt;
-      const wakeInterval = q === "low" ? 0.24 : 0.14;
-      if (game && game.particles && this.wakeTimer >= wakeInterval && this.vfx !== "sokka_boomerang") {
-        this.wakeTimer = 0;
-        if (this.element === "earth" && this.bounceGround) {
-          const gy = game.world.getGroundY(this.x);
-          game.particles.spawnVfx("earth_dust_impact", this.x - this.facing * 18, gy - 28, this.facing, 0.5, 18);
-        } else if (this.element === "water" && (this.vfx === "water_whip" || this.vfx === "water_wave")) {
-          game.particles.spawnVfx("water_splash_impact", this.x - this.facing * 24, this.y, this.facing, 0.44, 20);
-        } else if (this.element === "fire" && (this.vfx === "fire_stream" || this.vfx === "fire_whip")) {
-          game.particles.spawnVfx("fire_explosion_impact", this.x - this.facing * 26, this.y, this.facing, 0.46, 20);
-        } else if (this.element === "air" && (this.vfx === "air_tornado_col" || this.vfx === "air_blast")) {
-          game.particles.spawnVfx("air_gust_impact", this.x - this.facing * 20, this.y + 12, this.facing, 0.52, 18);
-        }
-      }
-
-      const trailChance = q === "low" ? 0.15 : q === "high" ? 0.55 : 0.34;
+      const trailChance = q === "low" ? 0.14 : q === "high" ? 0.45 : 0.28;
       if (game && game.particles && Math.random() < trailChance) {
         const colMap = {
           air: "#bae6fd",
@@ -122,7 +102,7 @@
           avatar: "#67e8f9",
         };
         const tCol = this.trailColor || (this.vfx === "lightning_bolt" || this.vfx === "azula_blue_bolt" || this.vfx === "azula_blue_arc" ? "#67e8f9" : colMap[this.element] || "#fef08a");
-        game.particles.burst(this.x, this.y, tCol, 1, 55, 2.8, this.element === "fire" ? -60 : 20);
+        game.particles.burst(this.x - this.facing * 24, this.y, tCol, 1, 55, 2.6, this.element === "fire" ? -60 : 20);
       }
 
       if (this.bounceGround) {
@@ -130,8 +110,7 @@
         if (this.y + 22 >= gy) {
           this.y = gy - 22;
           this.vy = -Math.abs(this.vy) * 0.62;
-          game.particles.spawnVfx("earth_impact", this.x, gy - 24, this.facing, 0.65, 18);
-          game.particles.burst(this.x, gy, "#a16207", 6, 130, 3.8);
+          game.particles.burst(this.x, gy, "#a16207", 6, 130, 3.6);
         }
       }
     }
@@ -203,51 +182,14 @@
         return;
       }
 
-      // Draw flowing tapered elemental ribbon behind moving projectile!
-      if (this.trailHistory && this.trailHistory.length >= 2) {
-        const ribbonCol =
-          this.vfx === "lightning_bolt" || this.vfx === "azula_blue_bolt" || this.vfx === "azula_blue_arc"
-            ? "rgba(103, 232, 249, 0.55)"
-            : this.element === "water"
-            ? "rgba(56, 189, 248, 0.48)"
-            : this.element === "fire"
-            ? "rgba(251, 146, 60, 0.52)"
-            : this.element === "earth"
-            ? "rgba(161, 98, 7, 0.42)"
-            : "rgba(224, 242, 254, 0.45)";
-        ctx.save();
-        ctx.lineCap = "round";
-        for (let i = 0; i < this.trailHistory.length - 1; i++) {
-          const p0 = this.trailHistory[i];
-          const p1 = this.trailHistory[i + 1];
-          const ratio = 1 - i / this.trailHistory.length;
-          ctx.strokeStyle = ribbonCol;
-          ctx.globalAlpha = ratio * 0.65;
-          ctx.lineWidth = Math.max(2, 18 * ratio * this.scale);
-          ctx.beginPath();
-          ctx.moveTo(p0.x, p0.y);
-          ctx.lineTo(p1.x, p1.y);
-          ctx.stroke();
-        }
-        ctx.restore();
-      }
-
-      // Compute directional angle + organic squash/pulse so bending never looks static
+      // Compute directional angle for angled projectiles (ice spears, lightning)
       let drawRot = this.rot;
       if (!this.spinSpeed && Math.abs(this.vy) > 15 && Math.abs(this.vx) > 20) {
         const ang = Math.atan2(this.vy, Math.abs(this.vx));
         drawRot = this.facing >= 0 ? ang : -ang;
       }
-      const pulseScale = this.scale * (1 + Math.sin(this.frame * 1.9) * 0.08);
 
-      // Additive elemental aura for fire, lightning, and Avatar energy!
-      if (this.additiveGlow || this.element === "fire" || this.element === "avatar" || this.vfx === "lightning_bolt" || this.vfx === "azula_blue_bolt" || this.vfx === "azula_blue_arc") {
-        ctx.save();
-        ctx.globalCompositeOperation = "lighter";
-        window.AssetStore.drawVfx(ctx, this.vfx, this.frame, this.x, this.y, this.facing, pulseScale * 1.12, drawRot, 0.34);
-        ctx.restore();
-      }
-      window.AssetStore.drawVfx(ctx, this.vfx, this.frame, this.x, this.y, this.facing, pulseScale, drawRot, 1.0);
+      window.AssetStore.drawVfx(ctx, this.vfx, this.frame, this.x, this.y, this.facing, this.scale, drawRot, 1.0);
     }
   }
 
@@ -748,41 +690,25 @@
           new BendingProjectile({
             x: this.x + this.facing * 58,
             y: this.y - 62,
-            vx: this.facing * 265,
-            waveAmp: 10,
-            waveFreq: 9,
+            vx: this.facing * 280,
+            waveAmp: 8,
+            waveFreq: 8,
             syncToLife: true,
             facing: this.facing,
             vfx: "air_tornado_col",
-            scale: 1.38,
+            scale: 1.25,
             radius: 56,
-            damage: Math.round(14 * dmgMul),
+            damage: Math.round(16 * dmgMul),
             pierce: 99,
             multiHitInterval: 0.2,
-            life: 1.65,
+            life: 1.5,
             element: "air",
             breaksGuard: true,
             liftY: -220,
           })
         );
-        game.projectiles.push(
-          new BendingProjectile({
-            x: this.x + this.facing * 48,
-            y: this.y - 58,
-            vx: this.facing * 520,
-            syncToLife: true,
-            facing: this.facing,
-            vfx: "air_blast",
-            scale: 1.05,
-            radius: 38,
-            damage: Math.round(16 * dmgMul),
-            pierce: 3,
-            life: 0.8,
-            element: "air",
-          })
-        );
       } else if (elemIdx === 1) {
-        // THỦY THUẬT: Roi Nước Uốn Lượn + Sóng Thần & Băng Tiễn Cực Nam
+        // THỦY THUẬT: Roi Nước Uốn Lượn & Băng Tiễn Cực Nam
         this.anim = "cast_water";
         window.GameAudio.sfx("water_whip");
         game.particles.floatText(this.x, this.y - 108, "Thủy Long & Mưa Băng!", "#38bdf8", 20);
@@ -791,12 +717,12 @@
             x: this.x + this.facing * 56,
             y: this.y - 56,
             vx: this.facing * 460,
-            waveAmp: 18,
-            waveFreq: 13,
+            waveAmp: 14,
+            waveFreq: 11,
             syncToLife: true,
             facing: this.facing,
             vfx: "water_whip",
-            scale: 1.32,
+            scale: 1.25,
             radius: 48,
             damage: Math.round(24 * dmgMul),
             pierce: 4,
@@ -805,7 +731,7 @@
             chill: true,
           })
         );
-        [-90, 0, 90].forEach((vyVal) => {
+        [-115, 115].forEach((vyVal) => {
           game.projectiles.push(
             new BendingProjectile({
               x: this.x + this.facing * 48,
@@ -815,7 +741,7 @@
               syncToLife: true,
               facing: this.facing,
               vfx: "ice_spears",
-              scale: 1.0,
+              scale: 0.92,
               radius: 28,
               damage: Math.round(12 * dmgMul),
               pierce: 2,
@@ -826,28 +752,27 @@
           );
         });
       } else if (elemIdx === 2) {
-        // THỔ THUẬT: Sóng 3 Trụ Đá Trồi Mặt Đất + Tảng Đá Lăn!
+        // THỔ THUẬT: Sóng 3 Trụ Đá Trồi Mặt Đất (cách đều thoáng mắt) + Tảng Đá Lăn!
         this.anim = "cast_earth";
         window.GameAudio.sfx("earth_slam");
         game.camera.shake(10, 0.24);
         game.particles.floatText(this.x, this.y - 108, "Cột Đá Thổ Quốc!", "#fde047", 21);
-        const slamX = this.x + this.facing * 72;
-        game.particles.burst(slamX, this.y, "#a16207", 18, 250, 5.5);
+        const slamX = this.x + this.facing * 80;
+        game.particles.burst(slamX, this.y, "#a16207", 14, 230, 4.8);
         game.world.hitPropsAt(slamX, this.y - 40, 85, game);
 
-        // 3 sequential staggered erupting earth pillars along the ground (0ms -> 85ms -> 170ms)!
-        [0, 92, 184].forEach((stepX, idx) => {
+        // 3 sequential staggered erupting earth pillars spaced cleanly 135px apart
+        [0, 135, 270].forEach((stepX, idx) => {
           const px = slamX + this.facing * stepX;
           const firePillar = () => {
             const gy = game.world.getGroundY(px);
-            game.particles.spawnVfx(idx === 2 ? "earth_wall" : "earth_pillar", px, gy - 58, this.facing, 1.2 + idx * 0.12, 10);
-            game.particles.spawnVfx("earth_dust_impact", px, gy - 26, this.facing, 0.72, 16);
+            game.particles.spawnVfx(idx === 2 ? "earth_wall" : "earth_pillar", px, gy - 54, this.facing, 0.98 + idx * 0.06, 9);
           };
           if (idx === 0 || !game.scheduleSpawn) firePillar();
-          else game.scheduleSpawn(idx * 0.085, firePillar);
+          else game.scheduleSpawn(idx * 0.12, firePillar);
         });
         for (const e of game.enemies) {
-          if (!e.dead && Math.abs(e.x - (slamX + this.facing * 75)) < 165 && Math.abs(e.y - this.y) < 95) {
+          if (!e.dead && Math.abs(e.x - (slamX + this.facing * 90)) < 175 && Math.abs(e.y - this.y) < 95) {
             e.takeDamage(Math.round(36 * dmgMul), this.facing * 260, -340, "earth", true, game);
             this.addCombo();
             this.gainAvatarEnergy(8);
@@ -865,7 +790,7 @@
             spinSpeed: this.facing * 9,
             facing: this.facing,
             vfx: "earth_stone",
-            scale: 1.08,
+            scale: 1.0,
             radius: 42,
             damage: Math.round(30 * dmgMul),
             pierce: 3,
@@ -875,45 +800,26 @@
           })
         );
       } else if (elemIdx === 3) {
-        // HỎA THUẬT: Luồng Lửa Hỏa Long Gia Tốc + Vòng Cung Lửa Đồng Nhất!
+        // HỎA THUẬT: Luồng Lửa Hỏa Long Gia Tốc sắc nét!
         this.anim = "cast_fire_tornado";
         window.GameAudio.sfx("fire_blast");
-        game.particles.burst(this.x + this.facing * 42, this.y - 56, "#fb923c", 12, 220, 4.5, -50);
+        game.particles.burst(this.x + this.facing * 42, this.y - 56, "#fb923c", 10, 210, 4.2, -50);
         game.particles.floatText(this.x, this.y - 108, "Hỏa Long Liệt Trảm!", "#fb923c", 20);
         game.projectiles.push(
           new BendingProjectile({
             x: this.x + this.facing * 54,
             y: this.y - 56,
-            vx: this.facing * 450,
+            vx: this.facing * 460,
             accelX: this.facing * 360,
             syncToLife: true,
             facing: this.facing,
             vfx: "fire_stream",
-            scale: 1.35,
+            scale: 1.28,
             radius: 50,
-            damage: Math.round(32 * dmgMul),
+            damage: Math.round(34 * dmgMul),
             pierce: 5,
             life: 0.95,
             element: "fire",
-            additiveGlow: true,
-            burn: true,
-          })
-        );
-        game.projectiles.push(
-          new BendingProjectile({
-            x: this.x + this.facing * 46,
-            y: this.y - 56,
-            vx: this.facing * 560,
-            syncToLife: true,
-            facing: this.facing,
-            vfx: "fire_kick_arc",
-            scale: 1.15,
-            radius: 42,
-            damage: Math.round(18 * dmgMul),
-            pierce: 4,
-            life: 0.72,
-            element: "fire",
-            additiveGlow: true,
             burn: true,
           })
         );
