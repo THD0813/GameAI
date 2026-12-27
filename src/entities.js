@@ -708,10 +708,10 @@
           })
         );
       } else if (elemIdx === 1) {
-        // THỦY THUẬT: Roi Nước Uốn Lượn & Băng Tiễn Cực Nam
+        // THỦY THUẬT: Roi Nước Uốn Lượn (Thuần Thủy Thuật, không lẫn băng)
         this.anim = "cast_water";
         window.GameAudio.sfx("water_whip");
-        game.particles.floatText(this.x, this.y - 108, "Thủy Long & Mưa Băng!", "#38bdf8", 20);
+        game.particles.floatText(this.x, this.y - 108, "Thủy Long Roi!", "#38bdf8", 20);
         game.projectiles.push(
           new BendingProjectile({
             x: this.x + this.facing * 56,
@@ -721,36 +721,16 @@
             waveFreq: 11,
             syncToLife: true,
             facing: this.facing,
-            vfx: "water_whip",
-            scale: 1.25,
-            radius: 48,
-            damage: Math.round(24 * dmgMul),
-            pierce: 4,
+            vfx: this.isAvatarState ? "water_wave" : "water_whip",
+            scale: this.isAvatarState ? 1.4 : 1.25,
+            radius: 50,
+            damage: Math.round(28 * dmgMul),
+            pierce: 5,
             life: 1.05,
             element: "water",
             chill: true,
           })
         );
-        [-115, 115].forEach((vyVal) => {
-          game.projectiles.push(
-            new BendingProjectile({
-              x: this.x + this.facing * 48,
-              y: this.y - 56,
-              vx: this.facing * 590,
-              vy: vyVal,
-              syncToLife: true,
-              facing: this.facing,
-              vfx: "ice_spears",
-              scale: 0.92,
-              radius: 28,
-              damage: Math.round(12 * dmgMul),
-              pierce: 2,
-              life: 0.85,
-              element: "water",
-              chill: true,
-            })
-          );
-        });
       } else if (elemIdx === 2) {
         // THỔ THUẬT: Sóng 3 Trụ Đá Trồi Mặt Đất (cách đều thoáng mắt) + Tảng Đá Lăn!
         this.anim = "cast_earth";
@@ -778,7 +758,7 @@
             this.gainAvatarEnergy(8);
           }
         }
-        // Rolling/Bouncing spinning Boulder projectile
+        // Rolling/Bouncing Boulder projectile (4-frame tumble without spinning dust trail!)
         game.projectiles.push(
           new BendingProjectile({
             x: slamX,
@@ -787,7 +767,7 @@
             vy: -180,
             gravity: 880,
             bounceGround: true,
-            spinSpeed: this.facing * 9,
+            syncToLife: true,
             facing: this.facing,
             vfx: "earth_stone",
             scale: 1.0,
@@ -936,9 +916,9 @@
           vy: -160,
           gravity: 860,
           bounceGround: true,
-          spinSpeed: this.facing * 11,
+          syncToLife: true,
           facing: this.facing,
-          vfx: "earth_boulder",
+          vfx: "earth_stone",
           scale: 1.32,
           radius: 48,
           damage: 36,
