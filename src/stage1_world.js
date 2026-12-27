@@ -1272,21 +1272,6 @@
       }
 
       const propsImg = assets.get(assets.atlas.backgrounds.props);
-      // Air Updrafts: launch player upward & refresh jumps!
-      for (const node of this.interactiveNodes) {
-        if (node.type === "air_updraft") {
-          if (Math.abs(player.x - node.x) < 52 && player.y >= node.y - 160 && player.y <= node.y + 18) {
-            if (player.vy > -520) {
-              player.vy = -680;
-              player.onGround = false;
-              player.jumpsLeft = 2;
-              window.GameAudio.sfx("air_slash");
-              game.particles.spawnVfx("air_rings", node.x, node.y - 42, 1, 0.9, 18);
-            }
-          }
-        }
-      }
-
       for (const sh of this.shrines) {
         if (sh.x < viewLeft || sh.x > viewRight) continue;
         if (propsImg) {
