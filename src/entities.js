@@ -31,6 +31,7 @@
           liftY: 0,
           spinSpeed: 0,
           rot: 0,
+          alignToVelocity: false,
           boomerangReturn: false,
           returnTimer: 0,
           waveAmp: 0,
@@ -182,9 +183,9 @@
         return;
       }
 
-      // Compute directional angle for angled projectiles (ice spears, lightning)
+      // Only rotate directional needle/bolt projectiles along their velocity vector
       let drawRot = this.rot;
-      if (!this.spinSpeed && Math.abs(this.vy) > 15 && Math.abs(this.vx) > 20) {
+      if (this.alignToVelocity && !this.spinSpeed && Math.abs(this.vy) > 15 && Math.abs(this.vx) > 20) {
         const ang = Math.atan2(this.vy, Math.abs(this.vx));
         drawRot = this.facing >= 0 ? ang : -ang;
       }

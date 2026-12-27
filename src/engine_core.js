@@ -49,7 +49,8 @@
               if (onProgress) onProgress(done, total);
               resolve();
             };
-            img.src = uris[relPath] || relPath;
+            const rawUrl = uris[relPath] || (relPath + "?v=20261227c");
+            img.src = rawUrl;
           })
       );
       await Promise.all(promises);
