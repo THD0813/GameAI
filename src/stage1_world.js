@@ -1253,12 +1253,19 @@
           if (seg.endX >= viewLeft && seg.startX <= viewRight) {
             const x0 = Math.max(seg.startX, viewLeft);
             const x1 = Math.min(seg.endX, viewRight);
-            const chasmCol =
-              seg.style === "ship" || seg.style === "boiling" ? "rgba(234, 88, 12, 0.42)" :
-              seg.style === "ice" || seg.style === "snow" ? "rgba(14, 165, 233, 0.36)" :
-              "rgba(15, 23, 42, 0.55)";
-            ctx.fillStyle = chasmCol;
-            ctx.fillRect(x0, 646, x1 - x0, 74);
+            const cGrad = ctx.createLinearGradient(0, 625, 0, 720);
+            if (seg.style === "ship" || seg.style === "boiling") {
+              cGrad.addColorStop(0, "rgba(234, 88, 12, 0)");
+              cGrad.addColorStop(1, "rgba(234, 88, 12, 0.52)");
+            } else if (seg.style === "ice" || seg.style === "snow") {
+              cGrad.addColorStop(0, "rgba(14, 165, 233, 0)");
+              cGrad.addColorStop(1, "rgba(14, 165, 233, 0.42)");
+            } else {
+              cGrad.addColorStop(0, "rgba(15, 23, 42, 0)");
+              cGrad.addColorStop(1, "rgba(15, 23, 42, 0.62)");
+            }
+            ctx.fillStyle = cGrad;
+            ctx.fillRect(x0, 625, x1 - x0, 95);
           }
           continue;
         }
@@ -1303,10 +1310,11 @@
           const xStart = Math.max(land.startX, Math.floor(viewLeft / 512) * 512);
           const xEnd = Math.min(land.endX, viewRight + 512);
           // Use the lower rocky/masonry texture body (skipping top 46px cap) so slopes never show flat seams
-          for (let sx = xStart; sx < xEnd; sx += 512) {
+          for (let sx = xStart; sx < xEnd; ) {
             const srcX = ((sx % gw) + gw) % gw;
             const chunk = Math.min(512, gw - srcX);
             ctx.drawImage(groundImg, srcX, gRow * gh + 48, chunk, gh - 52, sx, minTop + 12, chunk + 1, 740 - minTop);
+            sx += Math.max(1, chunk);
           }
         }
         ctx.restore();
